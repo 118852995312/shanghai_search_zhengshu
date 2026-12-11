@@ -1,0 +1,11 @@
+# 本地抓取的原始文件（政府公告 HTML/PDF，体积大且可用 tools/refresh.py 重新获取）
+_scrape/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# 依赖
+node_modules/
