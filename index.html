@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>上海职业技能提升补贴 · 证书查询</title>
-<meta name="description" content="根据身份、学历、现有等级和从业年限，查询上海职业技能提升补贴目录中可报考的证书与可领补贴金额。">
+<title>上海职业技能等级证书 · 能考哪些</title>
+<meta name="description" content="填写学历、专业、从业年限，查询在上海可以报考哪些职业技能等级证书，以及能报到几级。">
 <style>
   :root{
     --bg:#f6f7f9; --card:#fff; --ink:#16181d; --ink-2:#5b6270; --ink-3:#8a919e;
@@ -36,14 +36,12 @@
   }
   .wrap{max-width:1180px; margin:0 auto; padding:0 16px}
 
-  /* header */
   header{padding:38px 0 22px}
   h1{margin:0 0 6px; font-size:26px; letter-spacing:-.02em; font-weight:700}
   .sub{margin:0; color:var(--ink-2); font-size:14px}
   .meta-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
   .pill{font-size:12px; padding:3px 9px; border-radius:999px; background:var(--card); border:1px solid var(--line); color:var(--ink-2)}
 
-  /* filter */
   .filters{
     background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
     padding:18px; box-shadow:var(--shadow); margin-bottom:22px;
@@ -56,13 +54,12 @@
     font-family:inherit; appearance:none;
   }
   .field select:focus,.field input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
-  .check{display:flex; align-items:center; gap:9px; margin-top:14px; font-size:13.5px; color:var(--ink-2); cursor:pointer; user-select:none}
-  .check input{width:16px; height:16px; accent-color:var(--accent); margin:0}
   .hint{
     margin:14px 0 0; padding:10px 12px; border-radius:9px; font-size:12.5px; line-height:1.65;
     color:var(--ink-2); background:var(--accent-soft); border:1px solid transparent;
   }
   .hint b{color:var(--ink)}
+
   /* 我的证书 */
   .certs{margin-top:18px; padding-top:16px; border-top:1px solid var(--line-2)}
   .certs-head{display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; margin-bottom:9px}
@@ -94,33 +91,10 @@
     line-height:1; padding:0 1px; opacity:.7;
   }
   .certchip button:hover{opacity:1}
-  .cert-empty{font-size:12px; color:var(--ink-3)}
-  /* 报名与考试 */
-  .apply-row{display:flex; gap:10px; align-items:flex-start}
-  .apply-row b{flex:none; width:58px; color:var(--ink); font-weight:650; font-size:12px}
-  .apply-row span{flex:1; line-height:1.6}
-  .apply-row a{color:var(--accent); text-decoration:none}
-  .apply-row a:hover{text-decoration:underline}
-  .lv-tag{display:inline-block; margin-left:6px; font-size:11px; color:var(--ink-3); font-weight:500}
-  .muted{color:var(--ink-3)}
-  /* 通用说明 */
-  .guide{margin:34px 0 0; padding-top:26px; border-top:1px solid var(--line)}
-  .guide-h{margin:0 0 16px; font-size:17px; font-weight:700; letter-spacing:-.01em}
-  .guide-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px}
-  .guide-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; box-shadow:var(--shadow)}
-  .guide-card h3{margin:0 0 6px; font-size:14px; font-weight:650}
-  .guide-card p{margin:0; font-size:12.5px; color:var(--ink-2); line-height:1.65}
-  .guide-tip{color:var(--ink-3) !important; margin-top:6px !important; font-size:12px !important}
-  .guide-note{margin-top:12px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; box-shadow:var(--shadow)}
-  .guide-note h3{margin:0 0 8px; font-size:14px; font-weight:650}
-  .guide-note ul{margin:0; padding-left:18px; font-size:12.5px; color:var(--ink-2); line-height:1.75}
-  .guide-note a{color:var(--accent); text-decoration:none}
 
-  /* toolbar */
   .toolbar{display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:0 0 14px}
   .count{font-size:14px; color:var(--ink-2)}
   .count b{color:var(--ink); font-variant-numeric:tabular-nums}
-  .toolbar .spacer{flex:1}
   .seg{display:flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; background:var(--card)}
   .seg button{
     border:0; background:transparent; color:var(--ink-2); font-size:13px; padding:7px 12px;
@@ -129,7 +103,6 @@
   .seg button+button{border-left:1px solid var(--line)}
   .seg button.on{background:var(--accent); color:#fff}
 
-  /* cards */
   .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:14px; padding-bottom:60px}
   .card{
     background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
@@ -149,39 +122,33 @@
   .money{display:flex; align-items:baseline; gap:7px; margin-top:2px}
   .money .amt{font-size:23px; font-weight:750; letter-spacing:-.02em; font-variant-numeric:tabular-nums}
   .money .unit{font-size:13px; color:var(--ink-2)}
-  .money .base{font-size:12px; color:var(--ink-3); margin-left:auto}
   .breakdown{display:flex; flex-wrap:wrap; gap:4px 16px; font-size:12px; color:var(--ink-2); margin-top:-2px}
   .breakdown span{display:inline-flex; align-items:baseline; gap:5px}
   .breakdown b{color:var(--ink); font-variant-numeric:tabular-nums; font-weight:650}
   .breakdown i{font-style:normal; color:var(--ink-3); font-size:11px}
+  .points{display:flex; flex-wrap:wrap; align-items:baseline; gap:6px; font-size:12px; color:var(--ink-2)}
+  .points .plabel{color:var(--ink-3)}
+  .points b{font-variant-numeric:tabular-nums; font-weight:700}
+  .points .pup{color:var(--ok)}
+  .points .pzero{color:var(--ink-3); font-weight:600}
+  .points i{font-style:normal; color:var(--ink-3); font-size:11px}
+  .points .pnote{color:var(--ink-3)}
 
   .lv{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
   .lvlabel{font-size:11.5px; color:var(--ink-3); margin-right:2px}
-  .why{font-size:12px; color:var(--ink-2); line-height:1.55; background:var(--line-2); border-radius:7px; padding:6px 9px}
-  .why b{color:var(--ink)}
   .chip{
     font-size:12px; padding:2.5px 9px; border-radius:999px;
     background:var(--ok-soft); color:var(--ok); border:1px solid transparent; font-weight:600;
   }
   .chip.dim{background:transparent; color:var(--ink-3); border-color:var(--line); font-weight:500}
+  .why{font-size:12px; color:var(--ink-2); line-height:1.55; background:var(--line-2); border-radius:7px; padding:6px 9px}
+  .why b{color:var(--ink)}
 
   .flags{display:flex; flex-wrap:wrap; gap:6px}
   .flag{font-size:11.5px; padding:2px 8px; border-radius:6px; background:var(--warn-soft); color:var(--warn); font-weight:600}
   .flag.info{background:var(--accent-soft); color:var(--accent)}
   .flag.ok{background:var(--ok-soft); color:var(--ok)}
   .flag.mute{background:transparent; color:var(--ink-3); border:1px solid var(--line); font-weight:500}
-
-  details{border-top:1px solid var(--line-2); padding-top:9px; margin-top:2px}
-  summary{font-size:12.5px; color:var(--accent); cursor:pointer; list-style:none; font-weight:600}
-  summary::-webkit-details-marker{display:none}
-  summary::before{content:"▸ "; font-size:11px}
-  details[open] summary::before{content:"▾ "}
-  .detail{font-size:12.5px; color:var(--ink-2); margin-top:9px; display:flex; flex-direction:column; gap:7px}
-  .rule{display:flex; gap:8px; align-items:flex-start}
-  .rule .dot{flex:none; width:7px; height:7px; border-radius:50%; margin-top:7px}
-  .rule.yes .dot{background:var(--ok)} .rule.no .dot{background:var(--ink-3)}
-  .rule .txt{flex:1}
-  .gap{color:var(--ink-3); font-size:11.5px; display:block; margin-top:1px}
 
   .empty{text-align:center; padding:70px 20px; color:var(--ink-3)}
   .empty b{display:block; color:var(--ink-2); font-size:15px; margin-bottom:4px}
@@ -198,8 +165,8 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>上海职业技能提升补贴 · 证书查询</h1>
-    <p class="sub">按你的身份、学历、现有等级和从业年限，看能考哪些证、能领多少补贴。</p>
+    <h1>上海职业技能等级证书 · 能考哪些</h1>
+    <p class="sub">填写你的情况，看在上海可以报考哪些证书、能报到几级。</p>
     <div class="meta-row" id="metaRow"></div>
   </header>
 
@@ -212,6 +179,10 @@
       <div class="field">
         <label for="edu">最高学历</label>
         <select id="edu"></select>
+      </div>
+      <div class="field">
+        <label for="majorGroup">所学专业</label>
+        <select id="majorGroup"></select>
       </div>
       <div class="field">
         <label for="years">从业年限（本职业）</label>
@@ -228,18 +199,15 @@
         <select id="jobGroup"></select>
       </div>
       <div class="field">
-        <label for="majorGroup">所学专业（学科门类）</label>
-        <select id="majorGroup"></select>
-      </div>
-      <div class="field">
         <label for="district">所在区（看有无区补）</label>
         <select id="district"></select>
       </div>
     </div>
+
     <div class="certs">
       <div class="certs-head">
         <span class="certs-label">我已经有的证书</span>
-        <span class="certs-sub">可选。系统按每本证书单独判断能否报更高一级；没有就留空。</span>
+        <span class="certs-sub">可选。有证的话只推荐比它更高的等级；没有就留空。</span>
       </div>
       <div class="certs-add">
         <input id="certName" list="certList" placeholder="输入证书名称，如：人工智能训练师" autocomplete="off">
@@ -255,59 +223,56 @@
       </div>
       <div id="certChips" class="certs-chips" hidden></div>
     </div>
-    <p class="hint"><b>专业不是报考门槛</b>：任何专业都能报五级。专业的作用是可凭「相关专业」减免从业年限，按每张证书逐项判断。例：<b>统计学类</b>对人工智能训练师算相关，对健康照护师就不算。选到<b>专业类</b>这一级，比选门类准。</p>
+
+    <p class="hint"><b>专业不是报考门槛</b>：任何专业都能报五级。专业的作用是可凭「相关专业」减免从业年限，按每张证书逐项判断。例：<b>统计学类</b>对人工智能训练师算相关，对健康照护师就不算。</p>
   </section>
 
   <div class="toolbar">
     <div class="field" style="flex:1 1 220px; min-width:180px">
       <input type="text" id="q" placeholder="搜索证书名称，如：电工、育婴、人工智能" autocomplete="off">
     </div>
-    <div class="count">共 <b id="cnt">0</b> 项</div>
+    <div class="count">共 <b id="cnt">0</b> 项可报</div>
     <div class="field" style="min-width:150px">
       <select id="cat" aria-label="按类别筛选">
         <option value="">全部类别</option>
-        <option value="A">仅 A 类（重点支持）</option>
-        <option value="B">仅 B 类（紧缺）</option>
-        <option value="C">仅 C 类（普惠）</option>
+        <option value="A">仅 A 类</option>
+        <option value="B">仅 B 类</option>
+        <option value="C">仅 C 类</option>
       </select>
     </div>
     <div class="seg" id="sort">
-      <button data-sort="money" class="on">补贴高→低</button>
-      <button data-sort="level">等级高→低</button>
+      <button data-sort="smart" class="on">相关优先</button>
       <button data-sort="name">按名称</button>
     </div>
   </div>
 
   <main class="cards" id="cards"></main>
 
-  <section class="guide" id="guide"></section>
-
   <footer>
     <p>
       数据来源：上海市人力资源和社会保障局
-      <a id="srcCat" href="#" target="_blank" rel="noopener">《上海市职业技能提升补贴目录（2026年）》</a>（沪人社职〔2026〕6号，适用于 2026-03-01 起）；
-      补贴标准依据《关于进一步完善职业技能提升补贴政策的通知》（沪人社规〔2025〕7号）。
+      <a id="srcCat" href="#" target="_blank" rel="noopener">《上海市职业技能提升补贴目录（2026年）》</a>
+      （沪人社职〔2026〕6号，适用于 2026-03-01 起）。
     </p>
     <p>
-      <b>使用提示：</b>本页的"可报考等级"按 <b>国家职业技能标准通用框架</b> 推算，不同职业的申报年限存在差异；
-      标注"技岗匹配"的项目，需<b>实际从事该职业</b>方可申领补贴。最终以评价机构审核与人社部门经办口径为准。
+      <b>使用提示：</b>「可报等级」按 <b>国家职业技能标准通用框架</b> 推算，各职业的申报年限存在差异；
+      标注「技岗匹配」的项目需实际从事该职业。最终以评价机构审核为准。
     </p>
   </footer>
 </div>
 
 <script src="data/catalog.js"></script>
 <script src="data/subsidy.js"></script>
-<script src="data/rules.js"></script>
 <script src="data/district.js"></script>
-<script src="data/providers.js"></script>
-<script src="data/guide.js"></script>
+<script src="data/points.js"></script>
+<script src="data/rules.js"></script>
 <script>
 (function(){
-  const C = window.CATALOG, M = window.CATALOG_META, S = window.SUBSIDY, R = window.RULES;
+  const C = window.CATALOG, M = window.CATALOG_META, R = window.RULES,
+        S = window.SUBSIDY, D = window.DISTRICTS || [];
   const $ = id => document.getElementById(id);
   const LEVELS = [5,4,3,2,1];
 
-  // ---- 头部元信息 ----
   $('metaRow').innerHTML = [
     `目录版本 ${M.version}`,
     `${M.docNo}`,
@@ -318,9 +283,8 @@
   ].map(t=>`<span class="pill">${t}</span>`).join('');
   $('srcCat').href = M.source;
 
-  // ---- 填充下拉 ----
-  $('role').innerHTML = S.identity.map(i=>`<option value="${i.id}">${i.label}</option>`).join('');
-  $('edu').innerHTML = Object.entries(R.eduLabel).map(([k,v])=>`<option value="${k}"${k==='bachelor'?' selected':''}>${v}</option>`).join('');
+  $('edu').innerHTML = Object.entries(R.eduLabel)
+    .map(([k,v])=>`<option value="${k}"${k==='bachelor'?' selected':''}>${v}</option>`).join('');
   $('majorGroup').innerHTML =
     `<option value="">不确定 / 非相关专业</option>` +
     (M.majorTree || []).map(g =>
@@ -328,9 +292,6 @@
       g.classes.map(c => `<option value="${c}">${c}</option>`).join('') +
       `</optgroup>`
     ).join('');
-  $('district').innerHTML =
-    (window.DISTRICTS || []).map(d => `<option value="${d.id}">${d.name}</option>`).join('');
-  // jobGroups 历史上可能是对象或数组，两种都兼容，避免整个脚本挂掉
   const jgs = Array.isArray(M.jobGroups)
     ? M.jobGroups
     : Object.entries(M.jobGroups || {}).map(([code, name]) => ({ code, name }));
@@ -339,14 +300,18 @@
     jgs.map(g => `<option value="${g.code}">${escapeHtml(g.name)}</option>`).join('');
   $('certList').innerHTML = C.map(x => `<option value="${escapeHtml(x.name)}"></option>`).join('');
 
-  // ---- 计算单个项目 ----
-  // 区级叠加补贴。区补按等级给，专项/不分等级项目一般不在区补范围内。
+  $('role').innerHTML = S.identity.map(i => `<option value="${i.id}">${i.label}</option>`).join('');
+  $('district').innerHTML = D.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+
+  let state = { sort: 'smart', cat: '', q: '', heldCerts: [] };
+
+  // 区级叠加补贴。区补按等级给，专项/不分等级项目不在区补范围内。
   function calcDistrict(item, level, ctx){
-    const d = (window.DISTRICTS || []).find(x => x.id === ctx.districtId);
+    const d = D.find(x => x.id === ctx.districtId);
     if (!d || !d.table || !level) return { amount: 0, district: d };
-    // minLevel 是"从几级起补"，等级数值越小等级越高：
-    // 四级起补 = 只补 4/3/2/1，所以数值比 minLevel 更大的（五级）不补。
-    if (d.minLevel && level > d.minLevel) return { amount: 0, district: d, why: `该区从 ${S.shortLevel[d.minLevel]} 起补` };
+    // minLevel 是"从几级起补"，等级数值越大级别越低
+    if (d.minLevel && level > d.minLevel)
+      return { amount: 0, district: d, why: `该区从 ${R.shortLevel[d.minLevel]} 起补` };
     const isStudent = ctx.roleId === 'student' || ctx.roleId === 'student_stay';
     const tbl = (isStudent && d.studentTable) ? d.studentTable : d.table;
     let v = tbl[item.cat]?.[level];
@@ -355,51 +320,41 @@
     return { amount: Math.round(v), district: d };
   }
 
+  // 判断单张证书能报到哪一级
   function evaluate(item, ctx){
-    // 专业相关性是逐证书判断的：用户专业大类是否落在该证书的"相关专业"里
     const related = !!(ctx.majorGroup && item.majors && item.majors.includes(ctx.majorGroup));
-
-    // 从业年限只对「本职业 / 同领域」的证书有效；跨领域按 0 年计算。
+    // 从业年限只对「本职业 / 同领域」的证书有效
     const sameGroup = !ctx.jobGroup || item.group === ctx.jobGroup;
     const yearsUsable = sameGroup ? ctx.years : 0;
-    // 已持等级：只认「这本证书」本身的等级，不再是一个全局的"我几级"
+    // 已持等级只认这本证书本身的等级
     const rec = (ctx.heldCerts || []).find(c => c.code === item.code);
     const heldUsable = rec ? rec.level : 0;
 
     if (item.kind !== '等级') {
-      // 专项 / 资格类：不分等级
       const base = S.table[item.cat]?.none;
-      if (!base) return null;
-      const amount = Math.round(base * ctx.coef);
-      return { item, best: null, eligible: [], amount, base, uni: true, reasons: [], related, sameGroup, heldUsable, yearsUsable, district: calcDistrict(item, null, ctx) };
+      const amount = base ? Math.round(base * ctx.coef) : 0;
+      return { item, best: null, eligible: [], uni: true, reasons: [], related, sameGroup, heldUsable,
+               base, amount, district: calcDistrict(item, null, ctx) };
     }
     const eligible = [];
     const reasons = [];
     for (const lv of LEVELS){
-      // 等级序号是反的：5=五级(最低) … 1=一级(最高)。
-      // 只能申报比已持有等级更高的等级，即序号更小的。
+      // 等级序号：5=五级(最低) … 1=一级(最高)，只能申报序号更小的
       if (heldUsable > 0 && lv >= heldUsable) continue;
       const r = R.check({ level: lv, held: heldUsable, years: yearsUsable, edu: ctx.edu, majorRelated: related });
       reasons.push({ lv, ...r });
-      if (r.ok && S.table[item.cat]?.[lv] != null) eligible.push(lv);
+      if (r.ok) eligible.push(lv);
     }
     if (!eligible.length) return null;
-    // LEVELS 按 [5,4,3,2,1] 排列，五级最低、一级最高。
-    // 可报的多个等级里，取"等级最高"的那个 = 序号最小 = 数组最后一个。
+    // LEVELS 从低到高排，等级最高的是最后一个
     const best = eligible[eligible.length - 1];
     const base = S.table[item.cat][best];
-    return {
-      item, best, eligible, base,
-      amount: Math.round(base * ctx.coef),
-      district: calcDistrict(item, best, ctx),
-      uni: false, reasons, related, sameGroup, heldUsable, yearsUsable
-    };
+    return { item, best, eligible, uni: false, reasons, related, sameGroup, heldUsable,
+             base, amount: Math.round(base * ctx.coef), district: calcDistrict(item, best, ctx) };
   }
 
-  let state = { sort: 'money', cat: '', q: '', heldCerts: [] };
-
   function render(){
-    const role = S.identity.find(i=>i.id === $('role').value) || S.identity[0];
+    const role = S.identity.find(i => i.id === $('role').value) || S.identity[0];
     const ctx = {
       heldCerts: state.heldCerts,
       years: +$('years').value,
@@ -407,8 +362,8 @@
       jobGroup: $('jobGroup').value,
       majorGroup: $('majorGroup').value,
       districtId: $('district').value,
-      coef: role.coef,
-      roleId: role.id
+      roleId: role.id,
+      coef: role.coef
     };
 
     let rows = C.map(it => evaluate(it, ctx)).filter(Boolean);
@@ -416,44 +371,86 @@
     if (state.q) {
       const q = state.q.toLowerCase();
       rows = rows.filter(r =>
-        r.item.name.toLowerCase().includes(q) ||
-        String(r.item.code).includes(q)
-      );
+        r.item.name.toLowerCase().includes(q) || String(r.item.code).includes(q));
     }
 
-    if (state.sort === 'money') rows.sort((a,b)=> b.amount - a.amount || (b.best||0)-(a.best||0));
-    else if (state.sort === 'level') rows.sort((a,b)=> (b.best||0)-(a.best||0) || b.amount-a.amount);
-    else rows.sort((a,b)=> a.item.name.localeCompare(b.item.name,'zh'));
+    // 排序：专业对口 → 补贴金额高 → 等级高
+    const total = r => (r.amount || 0) + (r.district?.amount || 0);
+    if (state.sort === 'smart'){
+      rows.sort((a, b) => {
+        // 1) 专业对口优先
+        const ra = a.related ? 1 : 0, rb = b.related ? 1 : 0;
+        if (ra !== rb) return rb - ra;
+        // 2) 补贴金额高的优先（市级 + 区补）
+        const ta = total(a), tb = total(b);
+        if (ta !== tb) return tb - ta;
+        // 3) 等级高的优先（序号越小等级越高，不分等级垫底）
+        const la = a.best ?? 9, lb = b.best ?? 9;
+        if (la !== lb) return la - lb;
+        return a.item.name.localeCompare(b.item.name, 'zh');
+      });
+    } else {
+      rows.sort((a,b)=> a.item.name.localeCompare(b.item.name,'zh'));
+    }
 
     $('cnt').textContent = rows.length;
 
     if (!rows.length){
-      $('cards').innerHTML = `<div class="empty" style="grid-column:1/-1"><b>没有符合条件的项目</b>换个条件试试，比如降低"已持等级"或调整从业年限</div>`;
+      $('cards').innerHTML = `<div class="empty" style="grid-column:1/-1"><b>没有符合条件的项目</b>换个条件试试，比如调整从业年限或专业</div>`;
       return;
     }
-
-    const frag = rows.map(r => card(r, ctx)).join('');
-    $('cards').innerHTML = frag;
+    $('cards').innerHTML = rows.map(r => card(r, ctx)).join('');
   }
 
   function card(r, ctx){
     const it = r.item;
-    const bn = r.uni ? '不分等级' : S.levelNames[r.best];
-    // 等级从高到低排（三级在前、五级在后），并高亮"实际可报的最高等级"= best
-    const lvOrder = r.uni ? [] : [...r.eligible].sort((a, b) => a - b);
+    const bn = r.uni ? '不分等级' : R.levelNames[r.best];
+    const lvOrder = r.uni ? [] : [...r.eligible].sort((a,b)=>a-b);
     const chips = r.uni
       ? `<span class="chip">不分等级</span>`
-      : lvOrder.map(lv => `<span class="chip${lv === r.best ? '' : ' dim'}">${S.levelNames[lv]}</span>`).join('');
-    const bestReason = r.uni ? '' : (r.reasons.find(x => x.lv === r.best && x.ok)?.reason || '');
+      : lvOrder.map(lv => `<span class="chip${lv===r.best?'':' dim'}">${R.levelNames[lv]}</span>`).join('');
+    const bestReason = r.uni ? '' : (r.reasons.find(x => x.lv===r.best && x.ok)?.reason || '');
+
+    // ---- 补贴金额 ----
+    const dz = r.district?.amount || 0;
+    const total = (r.amount || 0) + dz;
+    const dName = (r.district?.district?.id && r.district.district.id !== 'city')
+      ? r.district.district.name : '';
+    const coefPct = Math.round(ctx.coef * 100);
+    const moneyBlock = `
+      <div class="money">
+        <span class="amt">¥${total.toLocaleString('zh-CN')}</span>
+        <span class="unit">${dz ? '市级+区补合计' : '可领补贴'}</span>
+      </div>
+      <div class="breakdown">
+        <span>市级 <b>¥${(r.amount || 0).toLocaleString('zh-CN')}</b><i>基准 ¥${(r.base || 0).toLocaleString('zh-CN')} × ${coefPct}%</i></span>
+        ${dName ? `<span>区补 <b>${dz ? '¥' + dz.toLocaleString('zh-CN') : '—'}</b><i>${escapeHtml(dName)}${r.district.why ? ' · ' + escapeHtml(r.district.why) : ''}</i></span>` : ''}
+      </div>`;
+
+    // ---- 居住证积分（技能等级与学历只能选一项，就高计）----
+    const P = window.POINTS;
+    const skillPts = (!r.uni && P) ? (P.skill[r.best] || 0) : 0;
+    const eduPts = P ? (P.edu[ctx.edu] || 0) : 0;
+    const inc = Math.max(0, skillPts - eduPts);
+    let pointsBlock = '';
+    if (P) {
+      let body;
+      if (!skillPts) {
+        body = `<span class="pnote">该类别不计技能等级积分</span>`;
+      } else if (inc > 0) {
+        body = `<b class="pup">+${inc} 分</b><i>${skillPts} 分${eduPts ? ` − 学历 ${eduPts} 分` : ''}，就高计</i>`;
+      } else {
+        body = `<b class="pzero">无增量</b><i>${skillPts} 分 与学历 ${eduPts} 分就高计</i>`;
+      }
+      pointsBlock = `<div class="points"><span class="plabel">居住证积分</span>${body}</div>`;
+    }
 
     const flags = [];
     if (it.jobMatch) flags.push(`<span class="flag">技岗匹配 · 需从事该职业</span>`);
     if (it.special) flags.push(`<span class="flag info">专项/新职业</span>`);
     if (it.kind === '专项') flags.push(`<span class="flag info">专项职业能力证书</span>`);
     if (it.kind === '资格') flags.push(`<span class="flag info">职业资格证书</span>`);
-    if (r.heldUsable > 0) {
-      flags.push(`<span class="flag ok">已持 ${S.shortLevel[r.heldUsable]} · 仅推更高一级</span>`);
-    }
+    if (r.heldUsable > 0) flags.push(`<span class="flag ok">已持 ${R.shortLevel[r.heldUsable]} · 仅推更高一级</span>`);
     if (ctx.jobGroup) {
       flags.push(r.sameGroup
         ? `<span class="flag ok">同领域 · 年限可用</span>`
@@ -465,59 +462,6 @@
         : `<span class="flag mute">非相关专业 · 按年限申报</span>`);
     }
 
-    const coefPct = Math.round(ctx.coef * 100);
-    const dz = r.district?.amount || 0;
-    const total = r.amount + dz;
-    const dName = r.district?.district?.id !== 'city' ? r.district?.district?.name : '';
-
-    const moneyBlock = `
-      <div class="money">
-        <span class="amt">¥${total.toLocaleString('zh-CN')}</span>
-        <span class="unit">${dz ? '市级+区补合计' : '可领补贴'}</span>
-      </div>
-      <div class="breakdown">
-        <span>市级 <b>¥${r.amount.toLocaleString('zh-CN')}</b><i>基准 ¥${r.base.toLocaleString('zh-CN')} × ${coefPct}%</i></span>
-        ${dName ? `<span>区补 <b>${dz ? '¥' + dz.toLocaleString('zh-CN') : '—'}</b><i>${dName}${r.district.why ? ' · ' + r.district.why : ''}</i></span>` : ''}
-      </div>`;
-    const detail = r.uni ? '' : `
-      <details>
-        <summary>查看报考条件明细</summary>
-        <div class="detail">
-          <div class="rule yes"><span class="dot"></span><span class="txt"><b>${bn}</b> 可申报</span></div>
-          ${r.reasons.filter(x=>x.ok && x.lv===r.best).map(x=>`
-            <div class="rule yes"><span class="dot"></span><span class="txt">${x.reason}</span></div>`).join('')}
-          ${r.reasons.filter(x=>!x.ok).slice(0,3).map(x=>`
-            <div class="rule no"><span class="dot"></span><span class="txt">${S.shortLevel[x.lv]}：${x.gap||x.reason}</span></div>`).join('')}
-        </div>
-      </details>`;
-
-    // ---- 报名与考试 ----
-    const provs = (window.PROVIDERS || {})[it.name] || [];
-    const provHtml = provs.length
-      ? provs.map(p =>
-          `<a href="${p.url}" target="_blank" rel="noopener">${escapeHtml(p.org)}</a>` +
-          (p.levels ? `<span class="lv-tag">${escapeHtml(p.levels)}</span>` : '')
-        ).join('<br>')
-      : `<span class="muted">暂未收录评价机构，请到评价信息栏目查询</span>`;
-
-    // 公告正文可读时，合并出实际申报方式/考期/电话
-    const realDetail = {};
-    provs.forEach(p => { if (p.detail) Object.assign(realDetail, p.detail); });
-    const detailRows = Object.entries(realDetail)
-      .map(([k, v]) => `<div class="apply-row"><b>${escapeHtml(k)}</b><span>${escapeHtml(v)}</span></div>`)
-      .join('');
-
-    const applyBlock = `
-      <details class="apply">
-        <summary>报名渠道与考试时间</summary>
-        <div class="detail">
-          <div class="apply-row"><b>评价机构</b><span>${provHtml}</span></div>
-          ${detailRows || `
-          <div class="apply-row"><b>报名方式</b><span>评价机构直接报名　·　一网通办 / 随申办　·　区就促中心</span></div>
-          <div class="apply-row"><b>考试时间</b><span>无全市统考期，由机构分批组织，以当期公告为准</span></div>`}
-        </div>
-      </details>`;
-
     return `
     <article class="card">
       <div class="card-top">
@@ -526,29 +470,24 @@
       </div>
       <div class="code">${it.code === '——' ? '不分等级编码' : it.code} · ${escapeHtml(it.groupName || '')}</div>
       ${moneyBlock}
+      ${pointsBlock}
       <div class="lv"><span class="lvlabel">可报等级</span>${chips}</div>
       ${bestReason ? `<div class="why">凭什么报 <b>${bn}</b>：${escapeHtml(bestReason)}</div>` : ''}
       ${flags.length ? `<div class="flags">${flags.join('')}</div>` : ''}
-      ${detail}
-      ${applyBlock}
     </article>`;
   }
 
-  function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
 
-  // ---- 事件 ----
-  ['role','edu','years','jobGroup','majorGroup','district','cat'].forEach(id=>{
-    $(id).addEventListener('change', render);
-  });
-  $('q').addEventListener('input', e => { state.q = e.target.value.trim(); render(); });
-
-  // ---- 「我的证书」增删 ----
+  // ---- 我的证书 ----
   function renderHeldCerts(){
     const box = $('certChips');
     if (!state.heldCerts.length){ box.hidden = true; box.innerHTML = ''; return; }
     box.hidden = false;
     box.innerHTML = state.heldCerts.map((c, i) =>
-      `<span class="certchip">${escapeHtml(c.name)} · ${S.shortLevel[c.level]}` +
+      `<span class="certchip">${escapeHtml(c.name)} · ${R.shortLevel[c.level]}` +
       `<button data-i="${i}" title="移除" aria-label="移除">×</button></span>`
     ).join('');
   }
@@ -561,7 +500,7 @@
     if (!hit){ input.style.borderColor = 'var(--a)'; input.focus(); return; }
     input.style.borderColor = '';
     const i = state.heldCerts.findIndex(c => c.code === hit.code);
-    if (i >= 0) state.heldCerts[i].level = level;      // 同一本证书再添加 = 更新等级
+    if (i >= 0) state.heldCerts[i].level = level;
     else state.heldCerts.push({ code: hit.code, name: hit.name, level });
     input.value = '';
     renderHeldCerts(); render();
@@ -575,6 +514,11 @@
     state.heldCerts.splice(+b.dataset.i, 1);
     renderHeldCerts(); render();
   });
+
+  ['edu','years','jobGroup','majorGroup','cat'].forEach(id=>{
+    $(id).addEventListener('change', render);
+  });
+  $('q').addEventListener('input', e => { state.q = e.target.value.trim(); render(); });
   $('sort').addEventListener('click', e=>{
     const b = e.target.closest('button'); if(!b) return;
     [...$('sort').children].forEach(x=>x.classList.toggle('on', x===b));
@@ -582,28 +526,6 @@
     render();
   });
 
-  // ---- 通用报名/考试说明 ----
-  function renderGuide(){
-    const g = window.APPLY_GUIDE;
-    if (!g || !$('guide')) return;
-    $('guide').innerHTML = `
-      <h2 class="guide-h">报名与考试，怎么看</h2>
-      <div class="guide-grid">
-        ${g.channels.map(c => `
-          <div class="guide-card">
-            <h3>${escapeHtml(c.name)}</h3>
-            <p>${escapeHtml(c.desc)}</p>
-            <p class="guide-tip">${escapeHtml(c.tip)}</p>
-          </div>`).join('')}
-      </div>
-      <div class="guide-note">
-        <h3>关于考试时间</h3>
-        <ul>${g.schedule.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul>
-        <p class="guide-tip">查询入口：<a href="${g.lookup.url}" target="_blank" rel="noopener">${escapeHtml(g.lookup.name)}</a></p>
-      </div>`;
-  }
-
-  renderGuide();
   renderHeldCerts();
   render();
 })();

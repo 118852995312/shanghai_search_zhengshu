@@ -8,6 +8,12 @@
  * 「已持X级或更高」= held > 0 && held <= X。
  */
 window.RULES = {
+  /** 等级编号：5=五级(最低) … 1=一级(最高) */
+  levelNames: {
+    5: '五级/初级工', 4: '四级/中级工', 3: '三级/高级工', 2: '二级/技师', 1: '一级/高级技师'
+  },
+  shortLevel: { 5: '五级', 4: '四级', 3: '三级', 2: '二级', 1: '一级' },
+
   eduRank: { junior: 0, high: 1, voc: 2, college: 3, bachelor: 4, master: 5 },
   eduLabel: {
     junior: '初中及以下', high: '高中', voc: '中职 / 技校',
