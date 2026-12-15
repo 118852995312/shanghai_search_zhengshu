@@ -54,6 +54,14 @@
     font-family:inherit; appearance:none;
   }
   .field select:focus,.field input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+
+  /* 自定义下拉箭头：appearance:none 后保留可识别的展开图标 */
+  .field select,.certs-add select{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%238a919e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 12px center;
+    padding-right:34px;
+  }
   .hint{
     margin:14px 0 0; padding:10px 12px; border-radius:9px; font-size:12.5px; line-height:1.65;
     color:var(--ink-2); background:var(--accent-soft); border:1px solid transparent;
@@ -233,9 +241,62 @@
   footer{border-top:1px solid var(--line); margin-top:10px; padding:22px 0 46px; font-size:12.5px; color:var(--ink-3); line-height:1.75}
   footer a{color:var(--ink-2)}
   @media(max-width:600px){
-    h1{font-size:21px}
-    header{padding:26px 0 16px}
-    .cards{grid-template-columns:1fr}
+    .wrap{padding:0 12px}
+    header{padding:22px 0 14px}
+    h1{font-size:19px; line-height:1.35}
+    .sub{font-size:13px}
+    .meta-row{gap:6px; margin-top:10px}
+    .pill{font-size:11px; padding:2px 8px}
+
+    .filters{padding:14px; margin-bottom:14px}
+    .grid{grid-template-columns:1fr; gap:11px}
+    .field label{font-size:11.5px; margin-bottom:5px}
+    .field select,.field input[type=text]{
+      font-size:16px; padding:10px 12px; padding-right:34px;
+    }
+    .hint{font-size:12px; padding:9px 10px}
+
+    .certs{margin-top:14px; padding-top:13px}
+    .certs-add input{flex:1 1 100%; font-size:16px}
+    .certs-add select{flex:1 1 auto; font-size:16px}
+    .certs-add button{min-height:44px; padding:10px 18px}
+
+    .toolbar{gap:8px; margin-bottom:10px}
+    .toolbar .field:first-child{flex:1 1 100% !important; min-width:0 !important}
+    .toolbar .field:nth-child(3){flex:1 1 120px; min-width:0 !important}
+    .toolbar .field input{font-size:16px}
+    .toolbar .count{font-size:13px}
+    .seg{flex:0 0 auto; margin-left:auto}
+    .seg button{padding:7px 10px; font-size:12.5px}
+
+    .notice{margin-bottom:10px}
+    .notice summary{padding:10px 12px; font-size:12.5px}
+    .notice ul{padding:0 12px 12px 28px; font-size:12px}
+
+    .cards{grid-template-columns:1fr; gap:10px; padding-bottom:40px}
+    .card{padding:14px; gap:8px; -webkit-tap-highlight-color:transparent}
+    .name{font-size:15px}
+    .money .amt{font-size:21px}
+    .breakdown{font-size:11.5px; gap:2px 12px}
+    .points{font-size:11.5px}
+    .why{font-size:11.5px}
+    .lv{gap:5px}
+    .chip{font-size:11.5px; padding:2px 8px}
+
+    .policy{padding-top:18px}
+    .policy h2{font-size:16px}
+    .panel summary{padding:11px 12px; font-size:13px}
+    .panel .panel-body{padding:0 12px 12px; font-size:12px}
+
+    .detail{padding:6px 0 30px}
+    .detail-head h2{font-size:19px}
+    .detail-sub{font-size:12px}
+    .dsec{padding:14px}
+    .fee-table{font-size:11.5px}
+    .fee-table th,.fee-table td{padding:6px 5px}
+    .org p{font-size:12px}
+
+    footer{padding:18px 0 34px; font-size:12px}
   }
 </style>
 </head>
