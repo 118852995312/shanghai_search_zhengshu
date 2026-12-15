@@ -370,15 +370,25 @@
 
     footer{padding:18px 0 34px; font-size:12px}
 
-    /* 查询按钮（02 卡片内，不悬浮） */
-    .mobile-cta{display:block; margin-top:16px}
+    /* 底部查询 CTA：先填信息，再展示结果 */
+    body{padding-bottom:96px}
+    body.results-ready{padding-bottom:0}
+    body:not(.results-ready) .toolbar,
+    body:not(.results-ready) .notice,
+    body:not(.results-ready) main.cards{display:none}
+    .mobile-cta{
+      display:block; position:fixed; left:0; right:0; bottom:0; z-index:50;
+      padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+      background:linear-gradient(180deg,rgba(242,247,255,.9),#f2f7ff 40%);
+    }
     .mobile-cta button{
       width:100%; min-height:52px; border:0; border-radius:14px;
       background:#1f6feb; color:#fff; font-size:17px; font-weight:700;
-      font-family:inherit; box-shadow:0 8px 20px rgba(31,111,235,.2);
+      font-family:inherit; box-shadow:0 8px 20px rgba(31,111,235,.25);
     }
     .mobile-cta span{display:block; margin-top:6px; text-align:center; font-size:11.5px; color:var(--ink-3)}
-    body.is-detail{background:var(--bg)}
+    body.results-ready .mobile-cta{display:none}
+    body.is-detail{background:var(--bg); padding-bottom:0}
     body.is-detail .mobile-cta{display:none}
     body.is-detail header.hero{background:transparent; border-radius:0}
     body.is-detail .skyline,body.is-detail .hero-back{display:none}
@@ -469,10 +479,6 @@
       <div id="certChips" class="certs-chips" hidden></div>
     </div>
     <p class="skip-note">没有证书？可以跳过。</p>
-    <div class="mobile-cta" id="mobileCta">
-      <button type="button" id="mobileQuery">查询可报考证书</button>
-      <span>根据个人条件匹配可报考等级</span>
-    </div>
   </section>
 
   <div class="toolbar">
@@ -544,6 +550,11 @@
       申领规则见本页 <a href="#policy">政策说明</a>。
     </p>
   </footer>
+</div>
+
+<div class="mobile-cta" id="mobileCta">
+  <button type="button" id="mobileQuery">查询可报考证书</button>
+  <span>根据个人条件匹配可报考等级</span>
 </div>
 
 <script src="data/catalog.js"></script>
@@ -1042,9 +1053,12 @@
   // 移动端底部按钮：回到顶部表单/结果
   const mq = $('mobileQuery');
   if (mq) mq.addEventListener('click', () => {
+    document.body.classList.add('results-ready');
     render();
-    const target = $('cards');
-    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const target = document.querySelector('.toolbar') || $('cards');
+    requestAnimationFrame(() => {
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   });
   // 头部返回：列表页回到顶部，详情页走 #/
   const hb = document.querySelector('.hero-back');
