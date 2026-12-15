@@ -19,12 +19,25 @@ window.SUBSIDY = {
     5: '五级/初级工', 4: '四级/中级工', 3: '三级/高级工', 2: '二级/技师', 1: '一级/高级技师'
   },
   shortLevel: { 5: '五级', 4: '四级', 3: '三级', 2: '二级', 1: '一级' },
-  /** 身份 → 补贴系数 */
+  /** 身份 → 补贴系数。detail 用于页面上「当前身份」的提示，只展示当前选中的一项。 */
   identity: [
-    { id: 'employed',   label: '本市在职职工',              coef: 0.8,  note: '持证后在本市持续就业满6个月按此标准' },
-    { id: 'student',    label: '本市毕业学年学生',          coef: 0.8,  note: '毕业学年取得证书' },
-    { id: 'student_stay', label: '毕业学年学生（留沪就业）', coef: 1.0,  note: '毕业学年获证且在本市就业' },
-    { id: 'unemployed', label: '本市失业人员 / 灵活就业',   coef: 1.0,  note: '办理失业登记或灵活就业登记' },
-    { id: 'unemployed_job', label: '失业人员（获证后就业）', coef: 1.2, note: '获证后实现就业，按120%' }
+    { id: 'employed', label: '本市在职职工', coef: 0.8, waitMonths: 6,
+      note: '持证后在本市持续就业满6个月按此标准',
+      detail: '获证后在本市连续就业、社保缴费满 6 个月，按 80% 申领。' },
+    { id: 'flexible', label: '灵活就业人员', coef: 1.0, waitMonths: 0,
+      note: '办理灵活就业登记',
+      detail: '没有 6 个月等待期，按 100% 申领。' },
+    { id: 'unemployed', label: '本市户籍失业人员', coef: 1.0, waitMonths: 0,
+      note: '办理失业登记',
+      detail: '没有 6 个月等待期，按 100%；申请时已重新就业按 120%。' },
+    { id: 'unemployed_job', label: '失业后重新就业（120%）', coef: 1.2, waitMonths: 0,
+      note: '获证后实现就业，按120%',
+      detail: '本市户籍失业人员获证后重新就业，按 120% 申领。' },
+    { id: 'student', label: '毕业学年学生', coef: 0.8, waitMonths: 0,
+      note: '毕业学年取得证书',
+      detail: '按 80% 申领；申请时已在沪就业按 100%。' },
+    { id: 'student_stay', label: '毕业学年学生（留沪就业）', coef: 1.0, waitMonths: 0,
+      note: '毕业学年获证且在本市就业',
+      detail: '毕业学年获证且在本市就业，按 100% 申领。' }
   ]
 };

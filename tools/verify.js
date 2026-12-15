@@ -6,10 +6,11 @@ const vm = require('vm');
 const root = path.resolve(__dirname, '..');
 const sandbox = { window: {}, console };
 vm.createContext(sandbox);
-for (const f of ['data/catalog.js', 'data/subsidy.js', 'data/district.js', 'data/points.js', 'data/rules.js']) {
+for (const f of ['data/catalog.js', 'data/subsidy.js', 'data/district.js', 'data/points.js', 'data/rules.js', 'data/details.js', 'data/orgs.js', 'data/providers.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), sandbox, { filename: f });
 }
-const { CATALOG: C, CATALOG_META: M, RULES: R, SUBSIDY: S, DISTRICTS: D, POINTS: PT } = sandbox.window;
+const { CATALOG: C, CATALOG_META: M, RULES: R, SUBSIDY: S, DISTRICTS: D, POINTS: PT,
+        CERT_DETAILS: CD, ORGS: OG, PROVIDERS: PV } = sandbox.window;
 
 let fail = 0;
 const ok = (cond, msg) => { if (!cond) { fail++; console.log('  ✗ ' + msg); } else console.log('  ✓ ' + msg); };
@@ -112,6 +113,13 @@ ok(evaluate(scm, { ...base, years: 10, coef: 1.0, roleId: 'unemployed' }).amount
 ok(S.table.A[1] > S.table.A[3] && S.table.A[3] > S.table.A[5], 'A 类：一级 > 三级 > 五级');
 ok(S.table.A[5] > S.table.B[5] && S.table.B[5] > S.table.C[5], '五级：A > B > C');
 
+// 身份档位已拆分：灵活就业 / 本市户籍失业 分开
+ok(S.identity.some(i => i.id === 'flexible' && i.coef === 1.0), '灵活就业 100%');
+ok(S.identity.some(i => i.id === 'unemployed' && i.coef === 1.0), '本市户籍失业 100%');
+ok(S.identity.some(i => i.id === 'unemployed_job' && i.coef === 1.2), '失业后重新就业 120%');
+ok(!S.identity.some(i => i.id === 'unemployed' && /灵活就业/.test(i.label)), '失业与灵活就业已拆分');
+ok(S.identity.every(i => i.detail && i.detail.length > 10), '每个身份都有提示文案');
+
 console.log('\n[8] 区级补贴叠加');
 const pdx = evaluate(scm, { ...base, years: 10, districtId: 'pudong' });
 ok(pdx.district.amount === 1440, `浦东 A类三级 1800×80% = ${pdx.district.amount}`);
@@ -119,6 +127,9 @@ ok(pdx.amount + pdx.district.amount === 4040, `合计 = ${pdx.amount + pdx.distr
 ok(evaluate(scm, { ...base, districtId: 'pudong' }).district.amount === 0, '浦东 五级无区补');
 ok(evaluate(scm, { ...base, years: 10, districtId: 'minhang' }).district.amount === 1000, '闵行 三级 1000（不乘系数）');
 ok(evaluate(scm, { ...base, years: 10, districtId: 'songjiang' }).district.amount === 2000, '松江 A类三级 2000');
+ok(evaluate(scm, { ...base, years: 10, districtId: 'baoshan' }).district.amount === 1000, '宝山 高级工 1000（不乘系数）');
+ok(evaluate(scm, { ...base, districtId: 'baoshan' }).district.amount === 0, '宝山 五级无区补');
+ok(evaluate(scm, { ...base, years: 10, districtId: 'baoshan', coef: 1.0, roleId: 'unemployed' }).district.amount === 1000, '宝山为固定额，不随身份系数变化');
 ok(evaluate(byName('人工智能数据标注'), { ...base, districtId: 'pudong' }).district.amount === 0, '专项（不分等级）无区补');
 
 console.log('\n[9] 不分等级项目');
@@ -180,6 +191,35 @@ const rowsNoMajor = C.map(it => evaluate(it, base)).filter(Boolean);
 const sortedNoMajor = sortSmart(rowsNoMajor);
 const moneyNoMajor = sortedNoMajor.map(total);
 ok(moneyNoMajor.every((v, i) => i === 0 || moneyNoMajor[i-1] >= v), '未选专业时按金额递减');
+
+console.log('\n[12] 详情与机构数据');
+ok(CD && Object.keys(CD).length > 0, '有证书详情数据');
+ok(Object.keys(CD).every(n => C.some(x => x.name === n)), '详情 key 都能在目录中找到');
+const aiD = CD['人工智能训练师'];
+ok(!!aiD, '人工智能训练师有详情');
+ok(!!aiD && aiD.trainingRequired === false, '人工智能训练师不要求培训');
+ok(!!aiD && aiD.selfRegister === true, '人工智能训练师明确支持个人申报');
+ok(CD['企业人力资源管理师'] && CD['企业人力资源管理师'].selfRegister === true, '企业人力资源管理师支持个人申报');
+ok(CD['职业培训师'] && CD['职业培训师'].selfRegister === true, '职业培训师支持个人申报');
+const feeTotal = (cert, lv) => {
+  const l = ((CD[cert] || {}).levels || []).find(x => x.level === lv);
+  if (!l || !l.fee) return 0;
+  return l.fee.total != null ? l.fee.total : (l.fee.theory || 0) + (l.fee.practice || 0) + (l.fee.review || 0);
+};
+ok(feeTotal('人工智能训练师', 5) === 300, `人工智能训练师五级 = ${feeTotal('人工智能训练师', 5)}`);
+ok(feeTotal('人工智能训练师', 4) === 400, `人工智能训练师四级 = ${feeTotal('人工智能训练师', 4)}`);
+ok(feeTotal('人工智能训练师', 3) === 500, `人工智能训练师三级 = ${feeTotal('人工智能训练师', 3)}`);
+ok(feeTotal('企业人力资源管理师', 2) === 1250, '企业人力资源管理师二级 = 1250（含综合评审）');
+ok(feeTotal('职业培训师', 1) === 1550, '职业培训师一级 = 1550');
+ok(feeTotal('钟表维修工', 3) === 800, '钟表维修工三级 = 800');
+ok(feeTotal('计算机程序设计员', 3) === 400, '计算机程序设计员三级 = 400');
+ok(feeTotal('供应链管理师', 3) === 550, '供应链管理师三级 = 550');
+ok(feeTotal('保育师', 4) === 450, '保育师四级 = 450');
+ok(Object.keys(CD).length >= 10, `详情条目 ${Object.keys(CD).length} 个`);
+const aiProvs = (PV && PV['人工智能训练师']) || [];
+ok(aiProvs.length >= 3, `人工智能训练师收录 ${aiProvs.length} 家评价机构`);
+ok(aiProvs.some(p => p.org === '上海市人工智能行业协会' && !!OG[p.org]), '协会报名点在通讯录中');
+ok(OG && Object.keys(OG).length >= 6, `机构通讯录 ${OG ? Object.keys(OG).length : 0} 条`);
 
 console.log(`\n结果：${fail === 0 ? '全部通过' : fail + ' 项失败'}`);
 process.exit(fail ? 1 : 0);
