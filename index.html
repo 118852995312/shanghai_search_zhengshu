@@ -66,8 +66,9 @@
   .certs-label{font-size:13px; font-weight:650}
   .certs-sub{font-size:12px; color:var(--ink-3)}
   .certs-add{display:flex; gap:8px; flex-wrap:wrap}
+  .cert-field{position:relative; flex:1 1 240px; min-width:180px}
   .certs-add input{
-    flex:1 1 240px; min-width:180px; padding:9px 11px; font-size:14px; font-family:inherit;
+    width:100%; padding:9px 11px; font-size:14px; font-family:inherit;
     color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:9px; outline:none;
   }
   .certs-add input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
@@ -80,6 +81,22 @@
     color:#fff; background:var(--accent); border:0; border-radius:9px;
   }
   .certs-add button:hover{filter:brightness(1.08)}
+
+  /* 已有证书联想 */
+  .suggest{
+    position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:40;
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    box-shadow:0 10px 28px rgba(16,24,40,.14); padding:4px;
+    max-height:300px; overflow:auto;
+  }
+  .suggest[hidden]{display:none}
+  .s-item{padding:8px 10px; border-radius:7px; cursor:pointer}
+  .s-item:hover,.s-item.on{background:var(--accent-soft)}
+  .s-item .s-name{display:block; font-size:13.5px; font-weight:600; color:var(--ink); line-height:1.4}
+  .s-item .s-meta{display:block; font-size:11.5px; color:var(--ink-3); margin-top:1px}
+  .s-empty{padding:9px 10px; font-size:12.5px; color:var(--ink-3)}
+  .cert-msg{margin:8px 0 0; font-size:12px; color:var(--a)}
+  .cert-msg[hidden]{display:none}
   .certs-chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:11px}
   .certchip{
     display:inline-flex; align-items:center; gap:7px; font-size:12.5px;
@@ -293,6 +310,7 @@
   .cond-ic{width:16px; height:16px; flex:none; color:var(--accent)}
   #condText{flex:1; min-width:0}
   .refill{flex:none; color:var(--accent); font-weight:600; text-decoration:none; font-size:12px; white-space:nowrap}
+  .rel-note{margin:10px 0 0; padding:10px 12px; border-radius:10px; background:#eef5ff; color:var(--ink-2); font-size:12px; line-height:1.6}
   .result-toolbar{display:flex; margin-top:12px}
   .rec-list{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:10px}
   .rec-card{
@@ -308,6 +326,7 @@
   .rec-tags{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:4px}
   .rec-level{font-size:11.5px; color:#1f6feb; background:#eaf2ff; border-radius:999px; padding:2px 9px; font-weight:600}
   .rec-ok{font-size:11.5px; color:#0d7a4a; background:#e7f5ee; border-radius:999px; padding:2px 9px; font-weight:600}
+  .rec-rel{font-size:11.5px; color:#5b6270; background:#eef0f3; border-radius:999px; padding:2px 9px; font-weight:600}
   .rec-desc{font-size:12px; color:var(--ink-2); line-height:1.5; margin-bottom:4px}
   .rec-cond{font-size:11.5px; color:var(--ink-3); line-height:1.5; border-top:1px dashed var(--line-2); padding-top:6px}
   .rec-money{font-size:11.5px; color:var(--ink-2); margin-top:3px}
@@ -418,9 +437,14 @@
     /* 已有证书 */
     .certs{margin:0; padding:0; border-top:0}
     .certs-add{gap:10px}
-    .certs-add input{flex:1 1 100%; font-size:16px; min-height:52px; padding:12px 14px; border-radius:12px; border-color:#dbe6f5}
+    .cert-field{flex:1 1 100%}
+    .certs-add input{font-size:16px; min-height:52px; padding:12px 14px; border-radius:12px; border-color:#dbe6f5}
     .certs-add select{flex:1 1 auto; font-size:16px; min-height:52px; padding:12px 14px; padding-right:40px; border-radius:12px; border-color:#dbe6f5}
     .certs-add button{min-height:52px; padding:12px 18px; border-radius:12px; font-size:16px; background:#1f6feb; box-shadow:0 6px 14px rgba(31,111,235,.2)}
+    .suggest{max-height:240px}
+    .s-item{padding:10px}
+    .s-item .s-name{font-size:14.5px}
+    .s-item .s-meta{font-size:12px}
     .skip-note{margin-top:12px}
 
     /* 工具栏 */
@@ -621,8 +645,11 @@
     </div>
     <div class="certs">
       <div class="certs-add">
-        <input id="certName" list="certList" placeholder="输入证书名称，如：人工智能训练师" autocomplete="off">
-        <datalist id="certList"></datalist>
+        <div class="cert-field">
+          <input id="certName" placeholder="输入证书名称，如：人工智能训练师" autocomplete="off"
+                 aria-autocomplete="list" aria-controls="certSuggest" aria-expanded="false">
+          <div id="certSuggest" class="suggest" role="listbox" hidden></div>
+        </div>
         <select id="certLevel">
           <option value="5">五级 / 初级工</option>
           <option value="4">四级 / 中级工</option>
@@ -632,6 +659,7 @@
         </select>
         <button id="certAdd" type="button">＋ 添加</button>
       </div>
+      <p id="certMsg" class="cert-msg" hidden></p>
       <div id="certChips" class="certs-chips" hidden></div>
     </div>
     <p class="skip-note">没有证书？可以跳过。</p>
@@ -669,6 +697,8 @@
       <span id="condText">当前条件：—</span>
       <a class="refill" id="refill" href="#">重新填写 ›</a>
     </div>
+
+    <p class="rel-note" id="relNote" hidden></p>
 
     <div class="toolbar result-toolbar">
       <div class="field" style="flex:1 1 220px; min-width:180px">
@@ -756,6 +786,7 @@
 </div>
 
 <script src="data/catalog.js"></script>
+<script src="data/search.js"></script>
 <script src="data/subsidy.js"></script>
 <script src="data/district.js"></script>
 <script src="data/points.js"></script>
@@ -769,7 +800,16 @@
   const C = window.CATALOG, M = window.CATALOG_META, R = window.RULES,
         S = window.SUBSIDY, D = window.DISTRICTS || [],
         PROV = window.PROVIDERS || {}, ORGS = window.ORGS || {},
-        DETAILS = window.CERT_DETAILS || {}, GUIDE = window.APPLY_GUIDE || {};
+        DETAILS = window.CERT_DETAILS || {}, GUIDE = window.APPLY_GUIDE || {},
+        SEARCH = window.CERT_SEARCH || {
+          match(item, raw){
+            const q = String(raw || '').trim().toLowerCase();
+            return !!q && (item.name.toLowerCase().includes(q) || String(item.code).toLowerCase().includes(q));
+          },
+          query(list, raw, limit = 8){
+            return list.filter(x => this.match(x, raw)).slice(0, limit);
+          }
+        };
   const $ = id => document.getElementById(id);
   const LEVELS = [5,4,3,2,1];
 
@@ -800,7 +840,6 @@
   $('jobGroup').innerHTML =
     `<option value="">不确定 / 其他</option>` +
     jgs.map(g => `<option value="${g.code}">${escapeHtml(g.name)}</option>`).join('');
-  $('certList').innerHTML = C.map(x => `<option value="${escapeHtml(x.name)}"></option>`).join('');
 
   $('role').innerHTML = S.identity.map(i => `<option value="${i.id}">${i.label}</option>`).join('');
   $('district').innerHTML = D.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
@@ -885,19 +924,16 @@
 
     let rows = C.map(it => evaluate(it, ctx)).filter(Boolean);
     if (state.cat) rows = rows.filter(r => r.item.cat === state.cat);
-    if (state.q) {
-      const q = state.q.toLowerCase();
-      rows = rows.filter(r =>
-        r.item.name.toLowerCase().includes(q) || String(r.item.code).includes(q));
-    }
+    if (state.q) rows = rows.filter(r => SEARCH.match(r.item, state.q));
 
-    // 排序：专业对口 → 补贴金额高 → 等级高
+    // 排序：职业方向同领域 → 专业对口 → 补贴金额高 → 等级高
     const total = r => (r.amount || 0) + (r.district?.amount || 0);
     if (state.sort === 'smart'){
+      const score = r => (r.sameGroup ? 2 : 0) + (r.related ? 1 : 0);
       rows.sort((a, b) => {
-        // 1) 专业对口优先
-        const ra = a.related ? 1 : 0, rb = b.related ? 1 : 0;
-        if (ra !== rb) return rb - ra;
+        // 1) 职业方向同领域优先，其次专业对口
+        const sa = score(a), sb = score(b);
+        if (sa !== sb) return sb - sa;
         // 2) 补贴金额高的优先（市级 + 区补）
         const ta = total(a), tb = total(b);
         if (ta !== tb) return tb - ta;
@@ -951,12 +987,18 @@
       : (r.reasons.find(x => x.lv === r.best && x.ok)?.reason || '');
     const total = (r.amount || 0) + (r.district?.amount || 0);
     const desc = (DETAILS[it.name] && DETAILS[it.name].desc) || it.groupName || '';
+    const tags = [
+      `<span class="rec-level">${escapeHtml(level)}</span>`,
+      `<span class="rec-ok">可报考</span>`
+    ];
+    if (r.sameGroup && state.lastCtx && state.lastCtx.jobGroup) tags.push('<span class="rec-rel">同领域</span>');
+    if (r.related) tags.push('<span class="rec-rel">专业对口</span>');
     return `
     <a class="rec-card" href="#/cert/${encodeURIComponent(it.name)}">
       <div class="rec-icon">${iconFor(it)}</div>
       <div class="rec-body">
         <div class="rec-name">${escapeHtml(it.name)}</div>
-        <div class="rec-tags"><span class="rec-level">${escapeHtml(level)}</span><span class="rec-ok">可报考</span></div>
+        <div class="rec-tags">${tags.join('')}</div>
         <div class="rec-desc">${escapeHtml(desc)}</div>
         <div class="rec-cond">报考条件：${escapeHtml(reason)}</div>
         ${total ? `<div class="rec-money">预计补贴 <b>¥${total.toLocaleString('zh-CN')}</b></div>` : ''}
@@ -971,6 +1013,25 @@
     const n = rows.length;
     $('matchCount').textContent = n;
     $('condText').textContent = conditionSummary(ctx);
+    const relNote = $('relNote');
+    if (!n || (!ctx.majorGroup && !ctx.jobGroup)){
+      relNote.hidden = true;
+    } else {
+      const anyRel = rows.some(r => r.related);
+      const anyGrp = rows.some(r => r.sameGroup && ctx.jobGroup);
+      let msg = '';
+      if (!anyRel && !anyGrp){
+        if (ctx.majorGroup && ctx.jobGroup) msg = '你的专业和职业方向暂未匹配到明显对口的证书，以下按补贴金额排序，仅供参考。';
+        else if (ctx.majorGroup) msg = `你的专业（${ctx.majorGroup}）暂未匹配到证书；以下按补贴金额排序，仅供参考。`;
+        else if (ctx.jobGroup) msg = '你的职业方向暂未匹配到明显对口的证书，以下按补贴金额排序，仅供参考。';
+      } else if (!anyRel && ctx.majorGroup){
+        msg = `你的专业（${ctx.majorGroup}）暂未匹配到证书；以下优先按职业方向推荐。`;
+      } else if (!anyGrp && ctx.jobGroup){
+        msg = '你的职业方向暂未匹配到证书；以下优先按专业对口推荐。';
+      }
+      relNote.hidden = !msg;
+      relNote.textContent = msg;
+    }
     const list = $('recList');
     if (!n){
       list.innerHTML = `<div class="rec-empty">没有符合条件的证书，换个条件试试。</div>`;
@@ -1281,23 +1342,122 @@
       `<button data-i="${i}" title="移除" aria-label="移除">×</button></span>`
     ).join('');
   }
+
+  function showCertMsg(text){
+    const el = $('certMsg');
+    if (!el) return;
+    el.textContent = text;
+    el.hidden = false;
+  }
+  function hideCertMsg(){
+    const el = $('certMsg');
+    if (el) el.hidden = true;
+  }
+
+  // 证书名联想：按名称/编码包含匹配，最多 8 条
+  let sugItems = [], sugIndex = -1;
+
+  function certCandidates(q){
+    return SEARCH.query(C, q, 8);
+  }
+  function renderSuggest(){
+    const input = $('certName'), box = $('certSuggest');
+    const q = input.value.trim();
+    if (!q){ hideSuggest(); return; }
+    sugItems = certCandidates(q);
+    sugIndex = -1;
+    box.innerHTML = sugItems.length
+      ? sugItems.map((x, i) => `
+        <div class="s-item" role="option" aria-selected="false" data-i="${i}">
+          <span class="s-name">${escapeHtml(x.name)}</span>
+          <span class="s-meta">${x.code === '——' ? '不分等级编码' : escapeHtml(x.code)} · ${escapeHtml(x.groupName || '')}</span>
+        </div>`).join('')
+      : `<div class="s-empty">没有找到「${escapeHtml(q)}」，换个关键词试试</div>`;
+    box.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  }
+  function hideSuggest(){
+    const box = $('certSuggest');
+    box.hidden = true;
+    box.innerHTML = '';
+    sugItems = []; sugIndex = -1;
+    $('certName').setAttribute('aria-expanded', 'false');
+  }
+  function highlightSuggest(){
+    const box = $('certSuggest');
+    [...box.querySelectorAll('.s-item')].forEach((el, i) => {
+      const on = i === sugIndex;
+      el.classList.toggle('on', on);
+      el.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on) el.scrollIntoView({ block: 'nearest' });
+    });
+  }
+  function chooseSuggest(i){
+    const item = sugItems[i];
+    if (!item) return;
+    $('certName').value = item.name;
+    $('certName').style.borderColor = '';
+    hideCertMsg();
+    hideSuggest();
+  }
+
   function addHeldCert(){
-    const name = $('certName').value.trim();
-    const level = +$('certLevel').value;
     const input = $('certName');
+    const name = input.value.trim();
+    const level = +$('certLevel').value;
     if (!name) return;
-    const hit = C.find(x => x.name === name);
-    if (!hit){ input.style.borderColor = 'var(--a)'; input.focus(); return; }
+    let hit = C.find(x => x.name === name);
+    if (!hit){
+      const cands = certCandidates(name);
+      if (cands.length === 1) hit = cands[0];
+    }
+    if (!hit){
+      input.style.borderColor = 'var(--a)';
+      showCertMsg(`没有找到「${name}」，请从下拉候选里选择`);
+      input.focus();
+      return;
+    }
     input.style.borderColor = '';
+    hideCertMsg();
     const i = state.heldCerts.findIndex(c => c.code === hit.code);
     if (i >= 0) state.heldCerts[i].level = level;
     else state.heldCerts.push({ code: hit.code, name: hit.name, level });
     input.value = '';
+    hideSuggest();
     renderHeldCerts(); render();
   }
+
   $('certAdd').addEventListener('click', addHeldCert);
+  $('certName').addEventListener('input', () => {
+    $('certName').style.borderColor = '';
+    hideCertMsg();
+    renderSuggest();
+  });
+  $('certName').addEventListener('focus', () => {
+    if ($('certName').value.trim()) renderSuggest();
+  });
+  $('certName').addEventListener('blur', () => setTimeout(hideSuggest, 150));
   $('certName').addEventListener('keydown', e => {
-    if (e.key === 'Enter'){ e.preventDefault(); addHeldCert(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+      e.preventDefault();
+      if ($('certSuggest').hidden) renderSuggest();
+      if (!sugItems.length) return;
+      const n = sugItems.length;
+      sugIndex = e.key === 'ArrowDown' ? (sugIndex + 1) % n : (sugIndex - 1 + n) % n;
+      highlightSuggest();
+      return;
+    }
+    if (e.key === 'Escape'){ hideSuggest(); return; }
+    if (e.key === 'Enter'){
+      e.preventDefault();
+      if (sugIndex >= 0 && sugItems[sugIndex]){ chooseSuggest(sugIndex); return; }
+      if (sugItems.length === 1 && e.target.value.trim() !== sugItems[0].name){ chooseSuggest(0); return; }
+      addHeldCert();
+    }
+  });
+  $('certSuggest').addEventListener('click', e => {
+    const item = e.target.closest('.s-item');
+    if (item) chooseSuggest(+item.dataset.i);
   });
   $('certChips').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
