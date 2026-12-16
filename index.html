@@ -259,6 +259,17 @@
   .certs-card .certs{margin-top:0; padding-top:0; border-top:0}
   .skip-note{display:flex; align-items:center; gap:6px; margin:12px 0 0; font-size:12px; color:var(--ink-3)}
   .lookup-note{margin:10px 0 0; font-size:12px; color:var(--a); line-height:1.6}
+  .lookup-row{display:flex; gap:8px; margin-top:12px}
+  .lookup-row input{
+    flex:1; min-width:0; padding:9px 12px; font-size:14px; color:var(--ink);
+    background:var(--card); border:1px solid var(--line); border-radius:9px; outline:none; font-family:inherit;
+  }
+  .lookup-row input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+  .lookup-row button{
+    padding:9px 16px; font-size:14px; font-family:inherit; font-weight:600; cursor:pointer;
+    color:#fff; background:var(--accent); border:0; border-radius:9px; white-space:nowrap;
+  }
+  .lookup-row button:hover{filter:brightness(1.08)}
   .skip-note::before{
     content:'i'; width:16px; height:16px; border-radius:50%; border:1px solid currentColor;
     display:grid; place-items:center; font-size:10px; font-weight:700; flex:none;
@@ -285,6 +296,7 @@
   .result-view{display:none}
   body.results-ready:not(.is-detail) header.hero{display:none}
   body.results-ready .result-view{display:block; padding-top:16px}
+  body.results-ready.is-detail .result-view{display:none}
   body.results-ready .filters,
   body.results-ready .certs-card{display:none}
   .notice, main.cards{display:none}
@@ -533,6 +545,9 @@
     .cond-ic{width:16px; height:16px; flex:none; color:var(--accent)}
     #condText{flex:1; min-width:0}
     .refill{flex:none; color:var(--accent); font-weight:600; text-decoration:none; font-size:12px; white-space:nowrap}
+    .lookup-row{margin-top:10px; gap:6px}
+    .lookup-row input{font-size:16px; min-height:44px}
+    .lookup-row button{min-height:44px; padding:10px 14px}
     .rec-list{display:flex; flex-direction:column; gap:10px; margin-top:10px}
     .rec-card{
       display:flex; gap:12px; align-items:flex-start; background:var(--card);
@@ -670,19 +685,6 @@
     </div>
   </section>
 
-  <section class="certs-card lookup-card">
-    <div class="section-head">
-      <span class="sec-num">03</span><span class="sec-title">直接查某个证书</span>
-      <span class="sec-sub">有想考的证？先填好上面的信息，再搜能不能报</span>
-    </div>
-    <div class="certs-add">
-      <input id="lookupName" list="lookupList" placeholder="输入证书名称，如：人工智能训练师" autocomplete="off">
-      <datalist id="lookupList"></datalist>
-      <button id="lookupBtn" type="button">查这个证</button>
-    </div>
-    <p class="lookup-note" id="lookupNote" hidden></p>
-  </section>
-
   <details class="notice">
     <summary><b>申领前必看</b>：在职每年 1 次 · 同职业同等级限 1 次 · 4 类证书不能领</summary>
     <ul>
@@ -714,10 +716,14 @@
 
     <p class="rel-note" id="relNote" hidden></p>
 
+    <div class="lookup-row">
+      <input id="lookupName" list="lookupList" placeholder="有想查的证书？输入名称，查能不能报" autocomplete="off">
+      <datalist id="lookupList"></datalist>
+      <button id="lookupBtn" type="button">查这个证</button>
+    </div>
+    <p class="lookup-note" id="lookupNote" hidden></p>
+
     <div class="toolbar result-toolbar">
-      <div class="field" style="flex:1 1 220px; min-width:180px">
-        <input type="text" id="q" placeholder="搜索证书名称，如：电工、育婴、人工智能" autocomplete="off">
-      </div>
       <div class="count">共 <b id="cnt">0</b> 项可报</div>
       <div class="field" style="min-width:150px">
         <select id="cat" aria-label="按类别筛选">
@@ -866,15 +872,25 @@
   function calcDistrict(item, level, ctx){
     const d = D.find(x => x.id === ctx.districtId);
     if (!d || !d.table || !level) return { amount: 0, district: d };
-    // minLevel 是"从几级起补"，等级数值越大级别越低
-    if (d.minLevel && level > d.minLevel)
-      return { amount: 0, district: d, why: `该区从 ${R.shortLevel[d.minLevel]} 起补` };
+    // 毕业学年学生优先用学生表；学生表明确列出的等级不受 minLevel 限制
     const isStudent = ctx.roleId === 'student' || ctx.roleId === 'student_stay';
-    const tbl = (isStudent && d.studentTable) ? d.studentTable : d.table;
-    let v = tbl[item.cat]?.[level];
+    const stu = (isStudent && d.studentTable) ? d.studentTable : null;
+    let v = stu ? stu[item.cat]?.[level] : undefined;
+    if (v == null){
+      // minLevel 是"从几级起补"，等级数值越大级别越低
+      if (d.minLevel && level > d.minLevel)
+        return { amount: 0, district: d, why: `该区从 ${R.shortLevel[d.minLevel]} 起补` };
+      v = d.table[item.cat]?.[level];
+    }
     if (v == null) return { amount: 0, district: d };
     if (d.coefApplies) v = v * ctx.coef;
     return { amount: Math.round(v), district: d };
+  }
+
+  // 详情里明确标注“未开考”的等级不推荐；只是没收录费用/信息的等级仍按通用规则计算
+  function levelOfferedOut(item, lv){
+    const d = DETAILS[item.name];
+    return !!(d && (d.levels || []).some(x => x.level === lv && x.offered === false));
   }
 
   // 判断单张证书能报到哪一级
@@ -883,8 +899,8 @@
     // 从业年限只对「本职业 / 同领域」的证书有效
     const sameGroup = !ctx.jobGroup || item.group === ctx.jobGroup;
     const yearsUsable = sameGroup ? ctx.years : 0;
-    // 已持等级只认这本证书本身的等级
-    const rec = (ctx.heldCerts || []).find(c => c.code === item.code);
+    // 已持等级只认这本证书本身的等级（名称唯一；编码「——」会重复，不能按编码）
+    const rec = (ctx.heldCerts || []).find(c => c.name === item.name);
     const heldUsable = rec ? rec.level : 0;
 
     if (item.kind !== '等级') {
@@ -898,6 +914,7 @@
     for (const lv of LEVELS){
       // 等级序号：5=五级(最低) … 1=一级(最高)，只能申报序号更小的
       if (heldUsable > 0 && lv >= heldUsable) continue;
+      if (levelOfferedOut(item, lv)) continue;
       const r = R.check({ level: lv, held: heldUsable, years: yearsUsable, edu: ctx.edu, majorRelated: related });
       reasons.push({ lv, ...r });
       if (r.ok) eligible.push(lv);
@@ -938,7 +955,6 @@
 
     let rows = C.map(it => evaluate(it, ctx)).filter(Boolean);
     if (state.cat) rows = rows.filter(r => r.item.cat === state.cat);
-    if (state.q) rows = rows.filter(r => SEARCH.match(r.item, state.q));
 
     // 排序：职业方向同领域 → 专业对口 → 补贴金额高 → 等级高
     const total = r => (r.amount || 0) + (r.district?.amount || 0);
@@ -1433,7 +1449,7 @@
     }
     input.style.borderColor = '';
     hideCertMsg();
-    const i = state.heldCerts.findIndex(c => c.code === hit.code);
+    const i = state.heldCerts.findIndex(c => c.name === hit.name);
     if (i >= 0) state.heldCerts[i].level = level;
     else state.heldCerts.push({ code: hit.code, name: hit.name, level });
     input.value = '';
@@ -1479,10 +1495,13 @@
     renderHeldCerts(); render();
   });
 
-  ['role','district','edu','years','jobGroup','majorGroup','cat'].forEach(id=>{
+  ['role','district','edu','years','jobGroup','majorGroup'].forEach(id=>{
     $(id).addEventListener('change', render);
   });
-  $('q').addEventListener('input', e => { state.q = e.target.value.trim(); render(); });
+  $('cat').addEventListener('change', e => {
+    state.cat = e.target.value;
+    render();
+  });
   $('sort').addEventListener('click', e=>{
     const b = e.target.closest('button'); if(!b) return;
     [...$('sort').children].forEach(x=>x.classList.toggle('on', x===b));
