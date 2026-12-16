@@ -263,7 +263,8 @@
 
   /* 结果页基础（手机/电脑共用，手机在下方覆盖） */
   .result-view{display:none}
-  body.results-ready .result-view{display:block}
+  body.results-ready:not(.is-detail) header.hero{display:none}
+  body.results-ready .result-view{display:block; padding-top:16px}
   body.results-ready .filters,
   body.results-ready .certs-card{display:none}
   .notice, main.cards{display:none}
@@ -325,12 +326,6 @@
   }
   .tip-box a{color:var(--accent)}
   .rec-empty{padding:24px 12px; text-align:center; color:var(--ink-3); font-size:13px}
-  .result-cta-inline{display:block; margin-top:16px}
-  .result-cta-inline button{
-    width:100%; min-height:48px; border:0; border-radius:12px;
-    background:#1f6feb; color:#fff; font-size:16px; font-weight:700;
-    font-family:inherit; box-shadow:0 8px 20px rgba(31,111,235,.2);
-  }
   .desktop-query{display:block; margin-top:18px; text-align:center}
   .desktop-query button{
     min-width:280px; min-height:48px; padding:0 30px; border:0; border-radius:12px;
@@ -343,7 +338,7 @@
     .rec-list{grid-template-columns:repeat(2,1fr)}
   }
 
-  .mobile-cta,.result-cta{display:none}
+  .mobile-cta{display:none}
   .major-hint{font-size:12px}
 
   .empty{text-align:center; padding:70px 20px; color:var(--ink-3)}
@@ -466,8 +461,9 @@
 
     /* 手机端：表单页 ↔ 结果页 */
     body{padding-bottom:96px}
+    body.results-ready{padding-bottom:0}
     .toolbar,.notice,main.cards{display:none}
-    .desktop-query,.result-cta-inline{display:none}
+    .desktop-query{display:none}
     body.results-ready .filters,
     body.results-ready .certs-card{display:none}
     body.results-ready .result-view{display:block}
@@ -484,19 +480,6 @@
     }
     .mobile-cta span{display:block; margin-top:6px; text-align:center; font-size:11.5px; color:var(--ink-3)}
     body.results-ready .mobile-cta{display:none}
-
-    .result-cta{
-      display:none; position:fixed; left:0; right:0; bottom:0; z-index:50;
-      padding:10px 16px calc(10px + env(safe-area-inset-bottom));
-      background:linear-gradient(180deg,rgba(242,247,255,.9),#f2f7ff 40%);
-    }
-    body.results-ready .result-cta{display:block}
-    .result-cta button{
-      width:100%; min-height:52px; border:0; border-radius:14px;
-      background:#1f6feb; color:#fff; font-size:17px; font-weight:700;
-      font-family:inherit; box-shadow:0 8px 20px rgba(31,111,235,.25);
-    }
-    .result-cta button:disabled{opacity:.5}
 
     /* 结果页 */
     .result-view{padding:4px 0 20px}
@@ -559,8 +542,7 @@
     .rec-empty{padding:24px 12px; text-align:center; color:var(--ink-3); font-size:13px}
 
     body.is-detail{background:var(--bg); padding-bottom:0}
-    body.is-detail .mobile-cta,
-    body.is-detail .result-cta{display:none}
+    body.is-detail .mobile-cta{display:none}
     body.is-detail .result-view{display:none}
     body.is-detail header.hero{background:transparent; border-radius:0}
     body.is-detail .skyline,body.is-detail .hero-back{display:none}
@@ -712,10 +694,6 @@
       <span class="tip-ic" aria-hidden="true">i</span>
       <div>温馨提示：以上结果基于当前政策和您的个人情况生成，具体报考条件请以官方最新通知为准。<a href="#policy">查看申领规则</a></div>
     </div>
-
-    <div class="result-cta-inline">
-      <button type="button" id="viewDetailsInline">查看详细报考条件</button>
-    </div>
   </section>
 
   <section class="detail" id="detail" hidden></section>
@@ -773,10 +751,6 @@
 <div class="mobile-cta" id="mobileCta">
   <button type="button" id="mobileQuery">查询可报考证书</button>
   <span>根据个人条件匹配可报考等级</span>
-</div>
-
-<div class="result-cta" id="resultCta">
-  <button type="button" id="viewDetails">查看详细报考条件</button>
 </div>
 
 <script src="data/catalog.js"></script>
@@ -996,14 +970,11 @@
     $('matchCount').textContent = n;
     $('condText').textContent = conditionSummary(ctx);
     const list = $('recList');
-    const vd = $('viewDetails');
     if (!n){
       list.innerHTML = `<div class="rec-empty">没有符合条件的证书，换个条件试试。</div>`;
       const lm0 = $('loadMore'); if (lm0) lm0.hidden = true;
-      if (vd) vd.disabled = true;
       return;
     }
-    if (vd) vd.disabled = false;
     const visible = Math.min(state.visibleCount, n);
     list.innerHTML = rows.slice(0, visible).map(resultCard).join('');
     const more = n - visible;
@@ -1367,16 +1338,6 @@
   if (lm) lm.addEventListener('click', () => {
     state.visibleCount += LOAD_STEP;
     renderResultView();
-  });
-  const vd = $('viewDetails');
-  if (vd) vd.addEventListener('click', () => {
-    const first = (state.lastRows || [])[0];
-    if (first) location.hash = '#/cert/' + encodeURIComponent(first.item.name);
-  });
-  const vdi = $('viewDetailsInline');
-  if (vdi) vdi.addEventListener('click', () => {
-    const first = (state.lastRows || [])[0];
-    if (first) location.hash = '#/cert/' + encodeURIComponent(first.item.name);
   });
   // 头部返回：列表页回到顶部，详情页走 #/
   const hb = document.querySelector('.hero-back');
