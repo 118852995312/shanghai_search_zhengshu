@@ -248,8 +248,102 @@
   .notice-link:hover{text-decoration:underline}
   .cal{width:14px; height:14px; vertical-align:-2px; margin-right:4px; color:var(--accent)}
   .pill{display:inline-flex; align-items:center; gap:4px}
-  .skyline,.hero-back{display:none}
-  .mobile-cta,.result-cta,.result-view{display:none}
+  /* 头部 hero（桌面端也启用） */
+  header.hero{
+    position:relative; overflow:hidden; padding:32px 28px 24px;
+    background:linear-gradient(180deg,#eef6ff 0%,#f7fbff 100%);
+    border-radius:0 0 24px 24px;
+  }
+  .skyline{
+    display:block; position:absolute; right:-10px; bottom:0;
+    width:46%; height:150px; color:#a9c9f2; opacity:.45; pointer-events:none;
+  }
+  .hero-back{display:none}
+  .hero h1,.hero .sub,.hero .meta-row{position:relative; z-index:1}
+
+  /* 结果页基础（手机/电脑共用，手机在下方覆盖） */
+  .result-view{display:none}
+  body.results-ready .result-view{display:block}
+  body.results-ready .filters,
+  body.results-ready .certs-card{display:none}
+  .notice, main.cards{display:none}
+  .result-hero{
+    display:flex; align-items:center; gap:14px;
+    background:linear-gradient(135deg,#eaf3ff,#dbeafe);
+    border:1px solid #dbe8fa; border-radius:18px; padding:18px 20px;
+    margin:8px 0 16px; position:relative; overflow:hidden;
+  }
+  .check{
+    width:56px; height:56px; border-radius:16px; background:#1f6feb; color:#fff;
+    display:grid; place-items:center; font-size:28px; font-weight:800; flex:none;
+    box-shadow:0 8px 18px rgba(31,111,235,.25);
+  }
+  .result-title{font-size:19px; font-weight:800; line-height:1.4}
+  .result-title b{font-size:28px; color:#1f6feb; margin:0 2px}
+  .result-sub{font-size:12.5px; color:var(--ink-3); margin-top:2px}
+  .rec-head{position:relative; padding-left:12px; font-size:19px; font-weight:800; margin:16px 0 10px}
+  .rec-head::before{content:''; position:absolute; left:0; top:3px; bottom:3px; width:4px; border-radius:2px; background:var(--accent)}
+  .cond-bar{
+    display:flex; align-items:center; gap:8px; background:#eef5ff; border-radius:12px;
+    padding:10px 12px; font-size:12px; color:var(--ink-2); line-height:1.5;
+  }
+  .cond-ic{width:16px; height:16px; flex:none; color:var(--accent)}
+  #condText{flex:1; min-width:0}
+  .refill{flex:none; color:var(--accent); font-weight:600; text-decoration:none; font-size:12px; white-space:nowrap}
+  .result-toolbar{display:flex; margin-top:12px}
+  .rec-list{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:10px}
+  .rec-card{
+    display:flex; gap:12px; align-items:flex-start; background:var(--card);
+    border:1px solid var(--line); border-radius:16px; padding:14px;
+    text-decoration:none; color:inherit; box-shadow:0 4px 14px rgba(31,111,235,.05);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .rec-icon{width:52px; height:52px; border-radius:12px; background:#eef5ff; display:grid; place-items:center; flex:none; color:var(--accent)}
+  .rec-icon svg{width:28px; height:28px}
+  .rec-body{flex:1; min-width:0}
+  .rec-name{font-size:16px; font-weight:700; margin-bottom:4px}
+  .rec-tags{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:4px}
+  .rec-level{font-size:11.5px; color:#1f6feb; background:#eaf2ff; border-radius:999px; padding:2px 9px; font-weight:600}
+  .rec-ok{font-size:11.5px; color:#0d7a4a; background:#e7f5ee; border-radius:999px; padding:2px 9px; font-weight:600}
+  .rec-desc{font-size:12px; color:var(--ink-2); line-height:1.5; margin-bottom:4px}
+  .rec-cond{font-size:11.5px; color:var(--ink-3); line-height:1.5; border-top:1px dashed var(--line-2); padding-top:6px}
+  .rec-money{font-size:11.5px; color:var(--ink-2); margin-top:3px}
+  .rec-money b{color:#b4232a; font-size:13px}
+  .rec-chev{color:var(--ink-3); font-size:20px; align-self:center; flex:none}
+  .load-more{
+    width:100%; margin-top:12px; padding:12px; border:1px dashed var(--line);
+    border-radius:12px; background:var(--card); color:var(--accent);
+    font-size:13px; font-weight:600; font-family:inherit;
+  }
+  .tip-box{
+    display:flex; gap:8px; background:#eef5ff; border-radius:12px; padding:12px;
+    margin-top:14px; font-size:12px; color:var(--ink-2); line-height:1.6;
+  }
+  .tip-ic{
+    flex:none; width:18px; height:18px; border-radius:50%; background:var(--accent);
+    color:#fff; display:grid; place-items:center; font-size:11px; font-weight:700; margin-top:1px;
+  }
+  .tip-box a{color:var(--accent)}
+  .rec-empty{padding:24px 12px; text-align:center; color:var(--ink-3); font-size:13px}
+  .result-cta-inline{display:block; margin-top:16px}
+  .result-cta-inline button{
+    width:100%; min-height:48px; border:0; border-radius:12px;
+    background:#1f6feb; color:#fff; font-size:16px; font-weight:700;
+    font-family:inherit; box-shadow:0 8px 20px rgba(31,111,235,.2);
+  }
+  .desktop-query{display:block; margin-top:18px; text-align:center}
+  .desktop-query button{
+    min-width:280px; min-height:48px; padding:0 30px; border:0; border-radius:12px;
+    background:#1f6feb; color:#fff; font-size:16px; font-weight:700;
+    font-family:inherit; box-shadow:0 8px 20px rgba(31,111,235,.2);
+  }
+  .desktop-query span{display:block; margin-top:6px; font-size:11.5px; color:var(--ink-3)}
+
+  @media(min-width:601px) and (max-width:900px){
+    .rec-list{grid-template-columns:repeat(2,1fr)}
+  }
+
+  .mobile-cta,.result-cta{display:none}
   .major-hint{font-size:12px}
 
   .empty{text-align:center; padding:70px 20px; color:var(--ink-3)}
@@ -373,6 +467,7 @@
     /* 手机端：表单页 ↔ 结果页 */
     body{padding-bottom:96px}
     .toolbar,.notice,main.cards{display:none}
+    .desktop-query,.result-cta-inline{display:none}
     body.results-ready .filters,
     body.results-ready .certs-card{display:none}
     body.results-ready .result-view{display:block}
@@ -556,26 +651,11 @@
       <div id="certChips" class="certs-chips" hidden></div>
     </div>
     <p class="skip-note">没有证书？可以跳过。</p>
+    <div class="desktop-query">
+      <button type="button" id="desktopQuery">查询可报考证书</button>
+      <span>根据个人条件匹配可报考等级</span>
+    </div>
   </section>
-
-  <div class="toolbar">
-    <div class="field" style="flex:1 1 220px; min-width:180px">
-      <input type="text" id="q" placeholder="搜索证书名称，如：电工、育婴、人工智能" autocomplete="off">
-    </div>
-    <div class="count">共 <b id="cnt">0</b> 项可报</div>
-    <div class="field" style="min-width:150px">
-      <select id="cat" aria-label="按类别筛选">
-        <option value="">全部类别</option>
-        <option value="A">仅 A 类</option>
-        <option value="B">仅 B 类</option>
-        <option value="C">仅 C 类</option>
-      </select>
-    </div>
-    <div class="seg" id="sort">
-      <button data-sort="smart" class="on">相关优先</button>
-      <button data-sort="name">按名称</button>
-    </div>
-  </div>
 
   <details class="notice">
     <summary><b>申领前必看</b>：在职每年 1 次 · 同职业同等级限 1 次 · 4 类证书不能领</summary>
@@ -606,12 +686,35 @@
       <a class="refill" id="refill" href="#">重新填写 ›</a>
     </div>
 
+    <div class="toolbar result-toolbar">
+      <div class="field" style="flex:1 1 220px; min-width:180px">
+        <input type="text" id="q" placeholder="搜索证书名称，如：电工、育婴、人工智能" autocomplete="off">
+      </div>
+      <div class="count">共 <b id="cnt">0</b> 项可报</div>
+      <div class="field" style="min-width:150px">
+        <select id="cat" aria-label="按类别筛选">
+          <option value="">全部类别</option>
+          <option value="A">仅 A 类</option>
+          <option value="B">仅 B 类</option>
+          <option value="C">仅 C 类</option>
+        </select>
+      </div>
+      <div class="seg" id="sort">
+        <button data-sort="smart" class="on">相关优先</button>
+        <button data-sort="name">按名称</button>
+      </div>
+    </div>
+
     <div id="recList" class="rec-list"></div>
     <button id="loadMore" class="load-more" type="button" hidden></button>
 
     <div class="tip-box">
       <span class="tip-ic" aria-hidden="true">i</span>
       <div>温馨提示：以上结果基于当前政策和您的个人情况生成，具体报考条件请以官方最新通知为准。<a href="#policy">查看申领规则</a></div>
+    </div>
+
+    <div class="result-cta-inline">
+      <button type="button" id="viewDetailsInline">查看详细报考条件</button>
     </div>
   </section>
 
@@ -620,6 +723,18 @@
   <section class="policy" id="policy">
     <h2>政策说明</h2>
     <p class="policy-sub">补贴比例按申领时的身份分档，依据 沪人社规〔2025〕7号；具体以人社部门经办审核为准。</p>
+
+    <details class="panel">
+      <summary>补贴申领规则</summary>
+      <div class="panel-body">
+        <ul>
+          <li><b>年度次数</b>：在职人员每年可申请 1 次；其他身份每年最多 3 次（培训补贴与提升补贴合并计算）。</li>
+          <li><b>同一职业同一等级</b>补贴只领 1 次；同职业升到更高等级、换一个职业可以再领，但占用当年次数。</li>
+          <li>证书颁发之日起 <b>12 个月内</b>申请（毕业学年学生、养老护理、家政类为 24 个月），随申办或区就业促进中心办理。</li>
+          <li><b>不能领</b>：企业直接认定、竞赛晋升、境外证书、公务员/事业编非技能岗位。</li>
+        </ul>
+      </div>
+    </details>
 
     <details class="panel">
       <summary>相关但不同的政策</summary>
@@ -823,15 +938,9 @@
 
     state.lastRows = rows;
     state.lastCtx = ctx;
-    state.visibleCount = Math.min(SHOW_INITIAL, rows.length);
+    const initial = isMobile() ? SHOW_INITIAL : 6;
+    state.visibleCount = Math.min(initial, rows.length);
     renderResultView();
-    if (isMobile()) return;
-
-    if (!rows.length){
-      $('cards').innerHTML = `<div class="empty" style="grid-column:1/-1"><b>没有符合条件的项目</b>换个条件试试，比如调整从业年限或专业</div>`;
-      return;
-    }
-    $('cards').innerHTML = rows.map(r => card(r, ctx)).join('');
   }
 
   // ---- 手机端结果页 ----
@@ -1241,6 +1350,13 @@
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
+  // 电脑端：02 卡片下方的查询按钮
+  const dq = $('desktopQuery');
+  if (dq) dq.addEventListener('click', () => {
+    document.body.classList.add('results-ready');
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
   const refill = $('refill');
   if (refill) refill.addEventListener('click', e => {
     e.preventDefault();
@@ -1254,6 +1370,11 @@
   });
   const vd = $('viewDetails');
   if (vd) vd.addEventListener('click', () => {
+    const first = (state.lastRows || [])[0];
+    if (first) location.hash = '#/cert/' + encodeURIComponent(first.item.name);
+  });
+  const vdi = $('viewDetailsInline');
+  if (vdi) vdi.addEventListener('click', () => {
     const first = (state.lastRows || [])[0];
     if (first) location.hash = '#/cert/' + encodeURIComponent(first.item.name);
   });
