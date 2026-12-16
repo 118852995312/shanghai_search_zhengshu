@@ -249,7 +249,7 @@
   .cal{width:14px; height:14px; vertical-align:-2px; margin-right:4px; color:var(--accent)}
   .pill{display:inline-flex; align-items:center; gap:4px}
   .skyline,.hero-back{display:none}
-  .mobile-cta{display:none}
+  .mobile-cta,.result-cta,.result-view{display:none}
   .major-hint{font-size:12px}
 
   .empty{text-align:center; padding:70px 20px; color:var(--ink-3)}
@@ -370,12 +370,13 @@
 
     footer{padding:18px 0 34px; font-size:12px}
 
-    /* 底部查询 CTA：先填信息，再展示结果 */
+    /* 手机端：表单页 ↔ 结果页 */
     body{padding-bottom:96px}
-    body.results-ready{padding-bottom:0}
-    body:not(.results-ready) .toolbar,
-    body:not(.results-ready) .notice,
-    body:not(.results-ready) main.cards{display:none}
+    .toolbar,.notice,main.cards{display:none}
+    body.results-ready .filters,
+    body.results-ready .certs-card{display:none}
+    body.results-ready .result-view{display:block}
+
     .mobile-cta{
       display:block; position:fixed; left:0; right:0; bottom:0; z-index:50;
       padding:10px 16px calc(10px + env(safe-area-inset-bottom));
@@ -388,8 +389,84 @@
     }
     .mobile-cta span{display:block; margin-top:6px; text-align:center; font-size:11.5px; color:var(--ink-3)}
     body.results-ready .mobile-cta{display:none}
+
+    .result-cta{
+      display:none; position:fixed; left:0; right:0; bottom:0; z-index:50;
+      padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+      background:linear-gradient(180deg,rgba(242,247,255,.9),#f2f7ff 40%);
+    }
+    body.results-ready .result-cta{display:block}
+    .result-cta button{
+      width:100%; min-height:52px; border:0; border-radius:14px;
+      background:#1f6feb; color:#fff; font-size:17px; font-weight:700;
+      font-family:inherit; box-shadow:0 8px 20px rgba(31,111,235,.25);
+    }
+    .result-cta button:disabled{opacity:.5}
+
+    /* 结果页 */
+    .result-view{padding:4px 0 20px}
+    .result-hero{
+      display:flex; align-items:center; gap:14px;
+      background:linear-gradient(135deg,#eaf3ff,#dbeafe);
+      border:1px solid #dbe8fa; border-radius:18px; padding:16px;
+      margin:8px 0 16px; position:relative; overflow:hidden;
+    }
+    .check{
+      width:54px; height:54px; border-radius:16px; background:#1f6feb; color:#fff;
+      display:grid; place-items:center; font-size:28px; font-weight:800; flex:none;
+      box-shadow:0 8px 18px rgba(31,111,235,.25);
+    }
+    .result-title{font-size:17px; font-weight:800; line-height:1.4}
+    .result-title b{font-size:25px; color:#1f6feb; margin:0 2px}
+    .result-sub{font-size:12px; color:var(--ink-3); margin-top:2px}
+    .rec-head{position:relative; padding-left:12px; font-size:18px; font-weight:800; margin:16px 0 10px}
+    .rec-head::before{content:''; position:absolute; left:0; top:3px; bottom:3px; width:4px; border-radius:2px; background:var(--accent)}
+    .cond-bar{
+      display:flex; align-items:center; gap:8px; background:#eef5ff; border-radius:12px;
+      padding:10px 12px; font-size:11.5px; color:var(--ink-2); line-height:1.5;
+    }
+    .cond-ic{width:16px; height:16px; flex:none; color:var(--accent)}
+    #condText{flex:1; min-width:0}
+    .refill{flex:none; color:var(--accent); font-weight:600; text-decoration:none; font-size:12px; white-space:nowrap}
+    .rec-list{display:flex; flex-direction:column; gap:10px; margin-top:10px}
+    .rec-card{
+      display:flex; gap:12px; align-items:flex-start; background:var(--card);
+      border:1px solid var(--line); border-radius:16px; padding:14px;
+      text-decoration:none; color:inherit; box-shadow:0 4px 14px rgba(31,111,235,.05);
+      -webkit-tap-highlight-color:transparent;
+    }
+    .rec-icon{width:52px; height:52px; border-radius:12px; background:#eef5ff; display:grid; place-items:center; flex:none; color:var(--accent)}
+    .rec-icon svg{width:28px; height:28px}
+    .rec-body{flex:1; min-width:0}
+    .rec-name{font-size:16px; font-weight:700; margin-bottom:4px}
+    .rec-tags{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:4px}
+    .rec-level{font-size:11.5px; color:#1f6feb; background:#eaf2ff; border-radius:999px; padding:2px 9px; font-weight:600}
+    .rec-ok{font-size:11.5px; color:#0d7a4a; background:#e7f5ee; border-radius:999px; padding:2px 9px; font-weight:600}
+    .rec-desc{font-size:12px; color:var(--ink-2); line-height:1.5; margin-bottom:4px}
+    .rec-cond{font-size:11.5px; color:var(--ink-3); line-height:1.5; border-top:1px dashed var(--line-2); padding-top:6px}
+    .rec-money{font-size:11.5px; color:var(--ink-2); margin-top:3px}
+    .rec-money b{color:#b4232a; font-size:13px}
+    .rec-chev{color:var(--ink-3); font-size:20px; align-self:center; flex:none}
+    .load-more{
+      width:100%; margin-top:12px; padding:12px; border:1px dashed var(--line);
+      border-radius:12px; background:var(--card); color:var(--accent);
+      font-size:13px; font-weight:600; font-family:inherit;
+    }
+    .tip-box{
+      display:flex; gap:8px; background:#eef5ff; border-radius:12px; padding:12px;
+      margin-top:14px; font-size:11.5px; color:var(--ink-2); line-height:1.6;
+    }
+    .tip-ic{
+      flex:none; width:18px; height:18px; border-radius:50%; background:var(--accent);
+      color:#fff; display:grid; place-items:center; font-size:11px; font-weight:700; margin-top:1px;
+    }
+    .tip-box a{color:var(--accent)}
+    .rec-empty{padding:24px 12px; text-align:center; color:var(--ink-3); font-size:13px}
+
     body.is-detail{background:var(--bg); padding-bottom:0}
-    body.is-detail .mobile-cta{display:none}
+    body.is-detail .mobile-cta,
+    body.is-detail .result-cta{display:none}
+    body.is-detail .result-view{display:none}
     body.is-detail header.hero{background:transparent; border-radius:0}
     body.is-detail .skyline,body.is-detail .hero-back{display:none}
   }
@@ -512,6 +589,32 @@
 
   <main class="cards" id="cards"></main>
 
+  <section class="result-view" id="resultView">
+    <div class="result-hero">
+      <div class="check" aria-hidden="true">✓</div>
+      <div class="result-hero-body">
+        <div class="result-title">为你匹配到 <b id="matchCount">0</b> 个可报考的证书</div>
+        <div class="result-sub">基于你的个人情况和政策要求推荐</div>
+      </div>
+    </div>
+
+    <div class="rec-head">推荐结果</div>
+
+    <div class="cond-bar">
+      <svg class="cond-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+      <span id="condText">当前条件：—</span>
+      <a class="refill" id="refill" href="#">重新填写 ›</a>
+    </div>
+
+    <div id="recList" class="rec-list"></div>
+    <button id="loadMore" class="load-more" type="button" hidden></button>
+
+    <div class="tip-box">
+      <span class="tip-ic" aria-hidden="true">i</span>
+      <div>温馨提示：以上结果基于当前政策和您的个人情况生成，具体报考条件请以官方最新通知为准。<a href="#policy">查看申领规则</a></div>
+    </div>
+  </section>
+
   <section class="detail" id="detail" hidden></section>
 
   <section class="policy" id="policy">
@@ -555,6 +658,10 @@
 <div class="mobile-cta" id="mobileCta">
   <button type="button" id="mobileQuery">查询可报考证书</button>
   <span>根据个人条件匹配可报考等级</span>
+</div>
+
+<div class="result-cta" id="resultCta">
+  <button type="button" id="viewDetails">查看详细报考条件</button>
 </div>
 
 <script src="data/catalog.js"></script>
@@ -607,7 +714,9 @@
   $('role').innerHTML = S.identity.map(i => `<option value="${i.id}">${i.label}</option>`).join('');
   $('district').innerHTML = D.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
 
-  let state = { sort: 'smart', cat: '', q: '', heldCerts: [], listScroll: null };
+  const isMobile = () => window.matchMedia('(max-width: 600px)').matches;
+  const SHOW_INITIAL = 3, LOAD_STEP = 20;
+  let state = { sort: 'smart', cat: '', q: '', heldCerts: [], listScroll: null, visibleCount: 3, lastRows: [], lastCtx: null };
 
   // 区级叠加补贴。区补按等级给，专项/不分等级项目不在区补范围内。
   function calcDistrict(item, level, ctx){
@@ -712,11 +821,86 @@
 
     $('cnt').textContent = rows.length;
 
+    state.lastRows = rows;
+    state.lastCtx = ctx;
+    state.visibleCount = Math.min(SHOW_INITIAL, rows.length);
+    renderResultView();
+    if (isMobile()) return;
+
     if (!rows.length){
       $('cards').innerHTML = `<div class="empty" style="grid-column:1/-1"><b>没有符合条件的项目</b>换个条件试试，比如调整从业年限或专业</div>`;
       return;
     }
     $('cards').innerHTML = rows.map(r => card(r, ctx)).join('');
+  }
+
+  // ---- 手机端结果页 ----
+  function conditionSummary(ctx){
+    const role = currentRole();
+    const edu = R.eduLabel[$('edu').value] || '';
+    const years = $('years').selectedOptions[0]?.text || '';
+    const major = $('majorGroup').value || $('jobGroup').value || '不确定 / 其他';
+    const dist = currentDistrictName();
+    return ['当前条件：' + role.label, edu, years, major, dist].filter(Boolean).join(' · ');
+  }
+
+  function iconFor(it){
+    const t = (it.groupName || '') + it.name;
+    const svg = paths => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+    if (/人工智能|软件|计算机|信息|数据|网络|互联网|通信|设计/.test(t)) return svg('<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>');
+    if (/制造|机械|电气|焊|钳|车工|数控|模具|设备/.test(t)) return svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>');
+    if (/烹调|面点|咖啡|茶|食品|营养|餐厅|烹饪/.test(t)) return svg('<path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V8z"/><path d="M17 9h2a3 3 0 0 1 0 6h-2"/>');
+    if (/护理|养老|健康|医疗|康复/.test(t)) return svg('<path d="M12 20s-7-4.5-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.5-7 9-7 9z"/>');
+    if (/教育|培训|保育|育婴|教师/.test(t)) return svg('<path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/>');
+    if (/建筑|工程|电梯|维修|安装|装修/.test(t)) return svg('<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2"/>');
+    if (/汽车|运输|物流|航空|轨道|驾驶|快递/.test(t)) return svg('<rect x="2" y="7" width="11" height="9" rx="1"/><path d="M13 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>');
+    if (/美容|美发|化妆/.test(t)) return svg('<circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><path d="M8 8l12 12M8 16L20 4"/>');
+    if (/人力|管理|财务|商务|营销|电商|行政/.test(t)) return svg('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18"/>');
+    return svg('<path d="M6 2h9l4 4v16H6z"/><path d="M15 2v5h5M9 12h6M9 16h6"/>');
+  }
+
+  function resultCard(r){
+    const it = r.item;
+    const level = r.uni ? '不分等级' : R.levelNames[r.best];
+    const reason = r.uni ? '不分等级，按证书要求申报'
+      : (r.reasons.find(x => x.lv === r.best && x.ok)?.reason || '');
+    const total = (r.amount || 0) + (r.district?.amount || 0);
+    const desc = (DETAILS[it.name] && DETAILS[it.name].desc) || it.groupName || '';
+    return `
+    <a class="rec-card" href="#/cert/${encodeURIComponent(it.name)}">
+      <div class="rec-icon">${iconFor(it)}</div>
+      <div class="rec-body">
+        <div class="rec-name">${escapeHtml(it.name)}</div>
+        <div class="rec-tags"><span class="rec-level">${escapeHtml(level)}</span><span class="rec-ok">可报考</span></div>
+        <div class="rec-desc">${escapeHtml(desc)}</div>
+        <div class="rec-cond">报考条件：${escapeHtml(reason)}</div>
+        ${total ? `<div class="rec-money">预计补贴 <b>¥${total.toLocaleString('zh-CN')}</b></div>` : ''}
+      </div>
+      <span class="rec-chev" aria-hidden="true">›</span>
+    </a>`;
+  }
+
+  function renderResultView(){
+    const rows = state.lastRows || [];
+    const ctx = state.lastCtx || currentCtx();
+    const n = rows.length;
+    $('matchCount').textContent = n;
+    $('condText').textContent = conditionSummary(ctx);
+    const list = $('recList');
+    const vd = $('viewDetails');
+    if (!n){
+      list.innerHTML = `<div class="rec-empty">没有符合条件的证书，换个条件试试。</div>`;
+      const lm0 = $('loadMore'); if (lm0) lm0.hidden = true;
+      if (vd) vd.disabled = true;
+      return;
+    }
+    if (vd) vd.disabled = false;
+    const visible = Math.min(state.visibleCount, n);
+    list.innerHTML = rows.slice(0, visible).map(resultCard).join('');
+    const more = n - visible;
+    const lm = $('loadMore');
+    lm.hidden = more <= 0;
+    if (more > 0) lm.textContent = `查看更多 ${more} 个证书`;
   }
 
   // ---- 卡片 / 详情共用区块 ----
@@ -1050,15 +1234,28 @@
     panel.hidden = false;
   })();
 
-  // 移动端底部按钮：回到顶部表单/结果
+  // 手机端：查询后切到结果页
   const mq = $('mobileQuery');
   if (mq) mq.addEventListener('click', () => {
     document.body.classList.add('results-ready');
     render();
-    const target = document.querySelector('.toolbar') || $('cards');
-    requestAnimationFrame(() => {
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  const refill = $('refill');
+  if (refill) refill.addEventListener('click', e => {
+    e.preventDefault();
+    document.body.classList.remove('results-ready');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  const lm = $('loadMore');
+  if (lm) lm.addEventListener('click', () => {
+    state.visibleCount += LOAD_STEP;
+    renderResultView();
+  });
+  const vd = $('viewDetails');
+  if (vd) vd.addEventListener('click', () => {
+    const first = (state.lastRows || [])[0];
+    if (first) location.hash = '#/cert/' + encodeURIComponent(first.item.name);
   });
   // 头部返回：列表页回到顶部，详情页走 #/
   const hb = document.querySelector('.hero-back');

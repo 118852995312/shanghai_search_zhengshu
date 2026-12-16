@@ -10,6 +10,7 @@
 window.CERT_DETAILS = {
   "人工智能训练师": {
     intro: "面向数据标注、模型训练与调优等岗位的新职业。上海由社会培训评价组织承担职业技能等级认定，个人可直接报名，不要求先参加培训。",
+    desc: "适合从事人工智能相关工作的人员",
     levels: [
       { level: 5, offered: true, fee: { theory: 100, practice: 200 } },
       { level: 4, offered: true, fee: { theory: 100, practice: 300 } },
@@ -31,6 +32,7 @@ window.CERT_DETAILS = {
 
   "企业人力资源管理师": {
     intro: "上海市技师协会组织评价；面向社会开考四级、三级，二级、一级以协会公告为准。",
+    desc: "适合从事人力资源管理工作的人员",
     levels: [
       { level: 4, offered: true, fee: { theory: 175, practice: 175 } },
       { level: 3, offered: true, fee: { theory: 200, practice: 200 } },
@@ -45,6 +47,7 @@ window.CERT_DETAILS = {
 
   "职业培训师": {
     intro: "上海市技师协会组织评价；面向社会开考三级，二级、一级以协会公告为准。",
+    desc: "适合从事职业培训与教学工作的人员",
     levels: [
       { level: 3, offered: true, fee: { theory: 200, practice: 200 } },
       { level: 2, offered: false, fee: { theory: 250, practice: 250, review: 800 } },
@@ -58,6 +61,7 @@ window.CERT_DETAILS = {
 
   "钟表维修工": {
     intro: "上海市钟表行业协会组织评价，五级至一级均开考。",
+    desc: "适合从事钟表维修工作的人员",
     levels: [
       { level: 5, offered: true, fee: { total: 600 } },
       { level: 4, offered: true, fee: { total: 700 } },
@@ -71,6 +75,7 @@ window.CERT_DETAILS = {
 
   "计算机程序设计员": {
     intro: "上海市软件行业协会、上海浦东软件园等机构组织评价。",
+    desc: "从事软件开发、程序设计的人员",
     levels: [{ level: 3, offered: true, fee: { theory: 100, practice: 300 } }],
     feeNote: "目前仅收录三级考务费；其他等级以评价机构公告为准。",
     trainingRequired: false
@@ -78,6 +83,7 @@ window.CERT_DETAILS = {
 
   "供应链管理师": {
     intro: "上海现代服务业联合会、上海中侨职业技术大学等机构组织评价。",
+    desc: "从事供应链与物流管理的人员",
     levels: [{ level: 3, offered: true, fee: { theory: 95, practice: 455 } }],
     feeNote: "目前仅收录三级考务费；其他等级以评价机构公告为准。",
     trainingRequired: false
@@ -85,6 +91,7 @@ window.CERT_DETAILS = {
 
   "网络与信息安全管理员": {
     intro: "上海市信息安全行业协会、上海市互联网业联合会等机构组织评价。",
+    desc: "从事网络与信息安全管理工作的人员",
     levels: [{ level: 3, offered: true, fee: { theory: 100, practice: 450 } }],
     feeNote: "目前仅收录三级考务费；其他等级以评价机构公告为准。",
     trainingRequired: false
@@ -92,6 +99,7 @@ window.CERT_DETAILS = {
 
   "广告设计师": {
     intro: "上海市广告协会、上海市信息管理学校等机构组织评价。",
+    desc: "从事广告设计与创意工作的人员",
     levels: [{ level: 3, offered: true, fee: { theory: 160, practice: 530 } }],
     feeNote: "目前仅收录三级考务费；其他等级以评价机构公告为准。",
     trainingRequired: false
@@ -99,6 +107,7 @@ window.CERT_DETAILS = {
 
   "全媒体运营师": {
     intro: "上海市多媒体行业协会、上海临港科技创业中心等机构组织评价。",
+    desc: "从事全媒体内容运营的人员",
     levels: [{ level: 3, offered: true, fee: { theory: 110, practice: 390 } }],
     feeNote: "目前仅收录三级考务费；其他等级以评价机构公告为准。",
     trainingRequired: false
@@ -106,6 +115,7 @@ window.CERT_DETAILS = {
 
   "电子商务师": {
     intro: "上海市商业联合会、上海现代服务业联合会等机构组织评价。",
+    desc: "从事电子商务运营与管理的人员",
     levels: [{ level: 3, offered: true, fee: { theory: 250, practice: 250 } }],
     feeNote: "目前仅收录三级考务费；其他等级以评价机构公告为准。",
     trainingRequired: false
@@ -113,6 +123,7 @@ window.CERT_DETAILS = {
 
   "养老护理员": {
     intro: "上海市养老服务和老龄产业协会等机构组织评价。",
+    desc: "从事养老照护服务的人员",
     levels: [{ level: 3, offered: true, fee: { theory: 90, practice: 570 } }],
     feeNote: "目前仅收录三级考务费；其他等级以评价机构公告为准。",
     trainingRequired: false
@@ -120,6 +131,7 @@ window.CERT_DETAILS = {
 
   "保育师": {
     intro: "上海市托幼协会组织评价。",
+    desc: "从事幼儿保育工作的人员",
     levels: [
       { level: 4, offered: true, fee: { total: 450 } },
       { level: 3, offered: true, fee: { theory: 60, practice: 520 } }
