@@ -258,6 +258,7 @@
   }
   .certs-card .certs{margin-top:0; padding-top:0; border-top:0}
   .skip-note{display:flex; align-items:center; gap:6px; margin:12px 0 0; font-size:12px; color:var(--ink-3)}
+  .lookup-note{margin:10px 0 0; font-size:12px; color:var(--a); line-height:1.6}
   .skip-note::before{
     content:'i'; width:16px; height:16px; border-radius:50%; border:1px solid currentColor;
     display:grid; place-items:center; font-size:10px; font-weight:700; flex:none;
@@ -667,6 +668,19 @@
       <button type="button" id="desktopQuery">查询可报考证书</button>
       <span>根据个人条件匹配可报考等级</span>
     </div>
+  </section>
+
+  <section class="certs-card lookup-card">
+    <div class="section-head">
+      <span class="sec-num">03</span><span class="sec-title">直接查某个证书</span>
+      <span class="sec-sub">有想考的证？先填好上面的信息，再搜能不能报</span>
+    </div>
+    <div class="certs-add">
+      <input id="lookupName" list="lookupList" placeholder="输入证书名称，如：人工智能训练师" autocomplete="off">
+      <datalist id="lookupList"></datalist>
+      <button id="lookupBtn" type="button">查这个证</button>
+    </div>
+    <p class="lookup-note" id="lookupNote" hidden></p>
   </section>
 
   <details class="notice">
@@ -1508,6 +1522,22 @@
     document.body.classList.add('results-ready');
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  // 直接查某个证书：跳转到该证书详情
+  const lookupList = $('lookupList');
+  if (lookupList) lookupList.innerHTML = C.map(x => `<option value="${escapeHtml(x.name)}"></option>`).join('');
+  const lookupBtn = $('lookupBtn'), lookupName = $('lookupName'), lookupNote = $('lookupNote');
+  function doLookup(){
+    const q = lookupName.value.trim();
+    if (!q){ lookupNote.hidden = false; lookupNote.textContent = '先输入证书名称。'; return; }
+    const hit = (SEARCH.query(C, q, 1) || [])[0];
+    if (!hit){ lookupNote.hidden = false; lookupNote.textContent = '目录里没有找到这个证书，换个名称试试。'; return; }
+    lookupNote.hidden = true;
+    location.hash = '#/cert/' + encodeURIComponent(hit.name);
+  }
+  if (lookupBtn) lookupBtn.addEventListener('click', doLookup);
+  if (lookupName) lookupName.addEventListener('keydown', e => {
+    if (e.key === 'Enter'){ e.preventDefault(); doLookup(); }
   });
   const refill = $('refill');
   if (refill) refill.addEventListener('click', e => {
