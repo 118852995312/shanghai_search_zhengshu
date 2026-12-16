@@ -218,6 +218,8 @@
   .fee-table th{color:var(--ink-3); font-weight:600}
   .fee-table td{font-variant-numeric:tabular-nums}
   .fee-table .fee-total{font-weight:700}
+  .fee-level{margin:6px 0 4px; font-size:12.5px; color:var(--ink-2)}
+  .fee-note{margin:6px 0; font-size:12.5px; color:var(--ink-2); line-height:1.7}
   .muted{color:var(--ink-3)}
   .small{font-size:12px}
   .org{border-top:1px solid var(--line-2); padding-top:10px; margin-top:10px}
@@ -1073,26 +1075,45 @@
     return (f.theory || 0) + (f.practice || 0) + (f.review || 0);
   }
 
-  function feeTableHtml(d){
+  function feeTableHtml(d, level, uni){
     if (!d || !d.levels || !d.levels.length) return '';
-    const items = d.levels.filter(l => l.offered !== false && l.fee);
-    if (!items.length) return '';
-    const hasSplit = items.some(l => l.fee.theory != null || l.fee.practice != null);
-    const hasReview = items.some(l => l.fee.review != null);
+    const items = d.levels;
+    const nameOf = lv => lv === 'none' ? '不分等级' : (R.levelNames[lv] || `等级 ${lv}`);
+    const recorded = items.filter(l => l.offered !== false).map(l => nameOf(l.level)).join('、');
+    if (!uni && level == null){
+      return `<p class="fee-note">按当前填写条件暂无可匹配等级${recorded ? `；该证书已收录等级：${recorded}` : ''}，费用以评价机构公告为准。</p>`;
+    }
+    const row = uni
+      ? items.find(l => l.level === 'none')
+      : items.find(l => l.level === level);
+    const current = uni ? '不分等级' : nameOf(level);
+    if (!row){
+      return `<p class="fee-note">当前查看：<b>${current}</b>。该等级的报名与费用暂未收录${recorded ? `；已收录等级：${recorded}` : ''}，以评价机构公告为准。</p>`;
+    }
+    if (row.offered === false){
+      return `<p class="fee-note">当前查看：<b>${nameOf(row.level)}</b>。该等级目前未开考，具体以评价机构公告为准。</p>`;
+    }
+    if (!row.fee){
+      if (row.note) return `<p class="fee-note">当前查看：<b>${nameOf(row.level)}</b>。${escapeHtml(row.note)}。</p>`;
+      return `<p class="fee-note">当前查看：<b>${nameOf(row.level)}</b>。该等级的考务费暂未收录，以评价机构公告为准。</p>`;
+    }
+    const f = row.fee;
+    const hasSplit = f.theory != null || f.practice != null;
+    const hasReview = f.review != null;
+    const total = feeTotalOf(f);
+    const name = nameOf(row.level);
     const head = hasSplit
       ? `<tr><th>等级</th><th>理论</th><th>实操</th>${hasReview ? '<th>综合评审</th>' : ''}<th>合计</th></tr>`
       : `<tr><th>等级</th><th>考务费</th></tr>`;
-    const rows = items.map(l => {
-      const f = l.fee;
-      const name = R.levelNames[l.level] || ('等级 ' + l.level);
-      const total = feeTotalOf(f);
-      if (!hasSplit) return `<tr><td>${name}</td><td class="fee-total">¥${total}</td></tr>`;
-      if (f.theory == null && f.practice == null){
-        return `<tr><td>${name}</td><td>—</td><td>—</td>${hasReview ? '<td>—</td>' : ''}<td class="fee-total">¥${total}</td></tr>`;
-      }
-      return `<tr><td>${name}</td><td>¥${f.theory || 0}</td><td>¥${f.practice || 0}</td>${hasReview ? `<td>${f.review ? '¥' + f.review : '—'}</td>` : ''}<td class="fee-total">¥${total}</td></tr>`;
-    }).join('');
-    return `<table class="fee-table"><thead>${head}</thead><tbody>${rows}</tbody></table>`;
+    let cells;
+    if (!hasSplit){
+      cells = `<td class="fee-total">¥${total}</td>`;
+    } else if (f.theory == null && f.practice == null){
+      cells = `<td>—</td><td>—</td>${hasReview ? '<td>—</td>' : ''}<td class="fee-total">¥${total}</td>`;
+    } else {
+      cells = `<td>¥${f.theory || 0}</td><td>¥${f.practice || 0}</td>${hasReview ? `<td>${f.review ? '¥' + f.review : '—'}</td>` : ''}<td class="fee-total">¥${total}</td>`;
+    }
+    return `<p class="fee-level">当前等级：<b>${name}</b></p><table class="fee-table"><thead>${head}</thead><tbody><tr><td>${name}</td>${cells}</tr></tbody></table>`;
   }
 
   function altMoneyLine(item, ctx, r){
@@ -1183,7 +1204,7 @@
         <h3>报名与费用</h3>
         ${d && d.intro ? `<p class="small">${escapeHtml(d.intro)}</p>` : ''}
         ${trainingLine}
-        ${feeTableHtml(d)}
+        ${feeTableHtml(d, r ? r.best : null, r ? r.uni : false)}
         ${d && d.feeNote ? `<p class="small muted">${escapeHtml(d.feeNote)}</p>` : ''}
         ${d && d.applyNote ? `<p class="small">${escapeHtml(d.applyNote)}</p>` : ''}
         ${d ? '' : `<p class="small muted">该证书的考务费暂未收录，以评价机构公告为准。</p>`}
