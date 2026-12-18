@@ -114,6 +114,48 @@ def parse_docx(raw: bytes):
     return items
 
 
+ENRICHED_FIELDS = ("majors", "majorMode", "group", "groupName")
+
+
+def load_existing():
+    """读取当前 catalog.js 里的 meta 和 items，用于换版时保留专业/领域等增强字段。"""
+    path = DATA / "catalog.js"
+    if not path.exists():
+        return {}, []
+    text = path.read_text(encoding="utf-8")
+    meta_at = text.find("window.CATALOG_META=")
+    items_at = text.find("window.CATALOG=")
+    if meta_at < 0 or items_at < 0:
+        return {}, []
+    meta_raw = text[meta_at + len("window.CATALOG_META="):items_at].strip().rstrip(";").strip()
+    items_raw = text[items_at + len("window.CATALOG="):].strip().rstrip(";").strip()
+    try:
+        meta = json.loads(meta_raw)
+    except ValueError:
+        meta = {}
+    try:
+        items = json.loads(items_raw)
+    except ValueError:
+        items = []
+    return meta, items
+
+
+def merge_items(items: list, old_items: list):
+    """按 code+name 合并旧目录里的增强字段；编码「——」时以 name 区分。"""
+    by_key = {(x.get("code"), x.get("name")): x for x in old_items}
+    by_name = {x.get("name"): x for x in old_items}
+    missing = []
+    for it in items:
+        prev = by_key.get((it.get("code"), it.get("name"))) or by_name.get(it.get("name"))
+        if prev:
+            for k in ENRICHED_FIELDS:
+                if k in prev:
+                    it[k] = prev[k]
+        if not it.get("majors") or not it.get("group") or not it.get("groupName"):
+            missing.append(it.get("name", "?"))
+    return items, missing
+
+
 def write_js(meta: dict, items: list):
     DATA.mkdir(exist_ok=True)
     js = ("window.CATALOG_META="
@@ -144,6 +186,10 @@ def main():
     if not items:
         raise SystemExit("解析结果为空，附件格式可能变了")
 
+    # 换版时保留旧目录里的专业/领域等增强字段，以及 meta 里的专业树/职业领域表
+    meta_old, items_old = load_existing()
+    items, missing = merge_items(items, items_old)
+
     version = args.version or (re.search(r"(20\d\d)年", title).group(1)
                                if re.search(r"(20\d\d)年", title) else "")
     # 文号在正文里，不在 <title> 里。形如：沪人社职〔2026〕6号 / 沪人社规〔2025〕7号
@@ -154,6 +200,14 @@ def main():
         "source": args.url,
         "count": len(items),
     }
+    m_eff = re.search(r"(20\d\d)\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日起", html)
+    if m_eff:
+        meta["effective"] = f"{m_eff.group(1)}-{int(m_eff.group(2)):02d}-{int(m_eff.group(3)):02d}"
+    elif meta_old.get("effective"):
+        meta["effective"] = meta_old["effective"]
+    for k in ("majorTree", "jobGroups"):
+        if k in meta_old:
+            meta[k] = meta_old[k]
 
     write_js(meta, items)
 
@@ -162,6 +216,10 @@ def main():
     print(f"\n✓ 已写入 data/catalog.js")
     print(f"  共 {len(items)} 项：A {c['A']} / B {c['B']} / C {c['C']}")
     print(f"  技岗匹配 {sum(1 for i in items if i['jobMatch'])} 项")
+    if missing:
+        print(f"\n⚠ {len(missing)} 个项目没有合并到专业/领域字段，请更新 major-map.json / job-groups.json 后重跑：")
+        for n in missing[:20]:
+            print("   -", n)
     print("\n下一步：打开 index.html 核对，或运行 node tools/verify.js")
 
 

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>上海职业技能等级证书 · 能考哪些</title>
 <meta name="description" content="填写学历、专业、从业年限，查询在上海可以报考哪些职业技能等级证书，以及能报到几级。">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f2f7ff">
 <style>
   :root{
     --bg:#f6f7f9; --card:#fff; --ink:#16181d; --ink-2:#5b6270; --ink-3:#8a919e;
@@ -15,17 +17,7 @@
     --warn:#8a5a00; --warn-soft:#fdf3e0;
     --radius:12px;
     --shadow:0 1px 2px rgba(16,24,40,.05), 0 4px 16px rgba(16,24,40,.06);
-  }
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --bg:#0f1115; --card:#171a20; --ink:#e9ecf1; --ink-2:#a2aab8; --ink-3:#6f7787;
-      --line:#262b34; --line-2:#1e222a;
-      --a:#ff6b6b; --b:#5b9dff; --c:#9aa3b2;
-      --accent:#5b9dff; --accent-soft:#16233a;
-      --ok:#4ade80; --ok-soft:#12261b;
-      --warn:#fbbf24; --warn-soft:#2a2210;
-      --shadow:0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.35);
-    }
+    color-scheme: light;
   }
   *{box-sizing:border-box}
   html,body{margin:0}
@@ -54,6 +46,14 @@
     font-family:inherit; appearance:none;
   }
   .field select:focus,.field input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+
+  /* 自定义下拉箭头：appearance:none 后保留可识别的展开图标 */
+  .field select,.certs-add select{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%238a919e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 12px center;
+    padding-right:34px;
+  }
   .hint{
     margin:14px 0 0; padding:10px 12px; border-radius:9px; font-size:12.5px; line-height:1.65;
     color:var(--ink-2); background:var(--accent-soft); border:1px solid transparent;
@@ -66,8 +66,9 @@
   .certs-label{font-size:13px; font-weight:650}
   .certs-sub{font-size:12px; color:var(--ink-3)}
   .certs-add{display:flex; gap:8px; flex-wrap:wrap}
+  .cert-field{position:relative; flex:1 1 240px; min-width:180px}
   .certs-add input{
-    flex:1 1 240px; min-width:180px; padding:9px 11px; font-size:14px; font-family:inherit;
+    width:100%; padding:9px 11px; font-size:14px; font-family:inherit;
     color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:9px; outline:none;
   }
   .certs-add input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
@@ -80,6 +81,22 @@
     color:#fff; background:var(--accent); border:0; border-radius:9px;
   }
   .certs-add button:hover{filter:brightness(1.08)}
+
+  /* 已有证书联想 */
+  .suggest{
+    position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:40;
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    box-shadow:0 10px 28px rgba(16,24,40,.14); padding:4px;
+    max-height:300px; overflow:auto;
+  }
+  .suggest[hidden]{display:none}
+  .s-item{padding:8px 10px; border-radius:7px; cursor:pointer}
+  .s-item:hover,.s-item.on{background:var(--accent-soft)}
+  .s-item .s-name{display:block; font-size:13.5px; font-weight:600; color:var(--ink); line-height:1.4}
+  .s-item .s-meta{display:block; font-size:11.5px; color:var(--ink-3); margin-top:1px}
+  .s-empty{padding:9px 10px; font-size:12.5px; color:var(--ink-3)}
+  .cert-msg{margin:8px 0 0; font-size:12px; color:var(--a)}
+  .cert-msg[hidden]{display:none}
   .certs-chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:11px}
   .certchip{
     display:inline-flex; align-items:center; gap:7px; font-size:12.5px;
@@ -103,23 +120,11 @@
   .seg button+button{border-left:1px solid var(--line)}
   .seg button.on{background:var(--accent); color:#fff}
 
-  .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:14px; padding-bottom:60px}
-  .card{
-    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
-    padding:16px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:10px;
-    transition:border-color .15s, transform .15s;
-    color:inherit; text-decoration:none;
-  }
-  .card:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
-  .card:hover{border-color:var(--ink-3); transform:translateY(-1px)}
-  .card-top{display:flex; align-items:flex-start; gap:10px}
-  .name{font-size:16px; font-weight:650; letter-spacing:-.01em; line-height:1.35; flex:1}
   .badge{
     font-size:11.5px; font-weight:700; padding:2px 7px; border-radius:6px; flex:none;
     border:1px solid currentColor; line-height:1.5;
   }
   .badge.a{color:var(--a)} .badge.b{color:var(--b)} .badge.c{color:var(--c)}
-  .code{font-size:11.5px; color:var(--ink-3); font-variant-numeric:tabular-nums; letter-spacing:.02em}
 
   .money{display:flex; align-items:baseline; gap:7px; margin-top:2px}
   .money .amt{font-size:23px; font-weight:750; letter-spacing:-.02em; font-variant-numeric:tabular-nums}
@@ -200,9 +205,9 @@
 
   /* 证书详情页 */
   body.is-detail .filters,
+  body.is-detail .certs-card,
   body.is-detail .toolbar,
   body.is-detail .notice,
-  body.is-detail main.cards,
   body.is-detail .policy{display:none}
   .detail{padding:10px 0 40px}
   .back{display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--accent); text-decoration:none; margin:6px 0 14px}
@@ -217,6 +222,8 @@
   .fee-table th{color:var(--ink-3); font-weight:600}
   .fee-table td{font-variant-numeric:tabular-nums}
   .fee-table .fee-total{font-weight:700}
+  .fee-level{margin:6px 0 4px; font-size:12.5px; color:var(--ink-2)}
+  .fee-note{margin:6px 0; font-size:12.5px; color:var(--ink-2); line-height:1.7}
   .muted{color:var(--ink-3)}
   .small{font-size:12px}
   .org{border-top:1px solid var(--line-2); padding-top:10px; margin-top:10px}
@@ -227,27 +234,369 @@
   .faq-item{margin:0 0 10px; font-size:12.5px; color:var(--ink-2)}
   .faq-item b{display:block; color:var(--ink); margin-bottom:2px}
 
-  .empty{text-align:center; padding:70px 20px; color:var(--ink-3)}
-  .empty b{display:block; color:var(--ink-2); font-size:15px; margin-bottom:4px}
+  /* 分区标题与移动端结构 */
+  .section-head{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin:0 0 14px; padding-left:14px; position:relative}
+  .section-head::before{content:''; position:absolute; left:0; top:3px; bottom:3px; width:4px; border-radius:2px; background:var(--accent)}
+  .sec-num,.sec-title{font-size:22px; font-weight:800; letter-spacing:-.01em}
+  .sec-sub{font-size:12.5px; color:var(--ink-3)}
+  .certs-card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px; box-shadow:var(--shadow); margin-bottom:22px;
+  }
+  .certs-card .certs{margin-top:0; padding-top:0; border-top:0}
+  .skip-note{display:flex; align-items:center; gap:6px; margin:12px 0 0; font-size:12px; color:var(--ink-3)}
+  .lookup-note{margin:10px 0 0; font-size:12px; color:var(--a); line-height:1.6}
+  .lookup-row{display:flex; gap:8px; margin-top:12px}
+  .lookup-row input{
+    flex:1; min-width:0; padding:9px 12px; font-size:14px; color:var(--ink);
+    background:var(--card); border:1px solid var(--line); border-radius:9px; outline:none; font-family:inherit;
+  }
+  .lookup-row input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+  .lookup-row button{
+    padding:9px 16px; font-size:14px; font-family:inherit; font-weight:600; cursor:pointer;
+    color:#fff; background:var(--accent); border:0; border-radius:9px; white-space:nowrap;
+  }
+  .lookup-row button:hover{filter:brightness(1.08)}
+  .skip-note::before{
+    content:'i'; width:16px; height:16px; border-radius:50%; border:1px solid currentColor;
+    display:grid; place-items:center; font-size:10px; font-weight:700; flex:none;
+  }
+  .meta-counts{font-size:12px; color:var(--ink-2)}
+  .notice-link{display:inline-flex; align-items:center; gap:2px; font-size:12px; font-weight:600; color:var(--accent); text-decoration:none}
+  .notice-link:hover{text-decoration:underline}
+  .cal{width:14px; height:14px; vertical-align:-2px; margin-right:4px; color:var(--accent)}
+  .pill{display:inline-flex; align-items:center; gap:4px}
+  /* 头部 hero（桌面端也启用） */
+  header.hero{
+    position:relative; overflow:hidden; padding:32px 28px 24px;
+    background:linear-gradient(180deg,#eef6ff 0%,#f7fbff 100%);
+    border-radius:0 0 24px 24px;
+  }
+  .skyline{
+    display:block; position:absolute; right:-10px; bottom:0;
+    width:46%; height:150px; color:#a9c9f2; opacity:.45; pointer-events:none;
+  }
+  .hero-back{display:none}
+  .hero h1,.hero .sub,.hero .meta-row{position:relative; z-index:1}
+
+  /* 结果页基础（手机/电脑共用，手机在下方覆盖） */
+  .result-view{display:none}
+  body.results-ready:not(.is-detail) header.hero{display:none}
+  body.results-ready .result-view{display:block; padding-top:16px}
+  body.results-ready.is-detail .result-view{display:none}
+  body.results-ready .filters,
+  body.results-ready .certs-card{display:none}
+  .notice{display:none}
+  .result-hero{
+    display:flex; align-items:center; gap:14px;
+    background:linear-gradient(135deg,#eaf3ff,#dbeafe);
+    border:1px solid #dbe8fa; border-radius:18px; padding:18px 20px;
+    margin:8px 0 16px; position:relative; overflow:hidden;
+  }
+  .check{
+    width:56px; height:56px; border-radius:16px; background:#1f6feb; color:#fff;
+    display:grid; place-items:center; font-size:28px; font-weight:800; flex:none;
+    box-shadow:0 8px 18px rgba(31,111,235,.25);
+  }
+  .result-title{font-size:19px; font-weight:800; line-height:1.4}
+  .result-title b{font-size:28px; color:#1f6feb; margin:0 2px}
+  .result-sub{font-size:12.5px; color:var(--ink-3); margin-top:2px}
+  .rec-head{position:relative; padding-left:12px; font-size:19px; font-weight:800; margin:16px 0 10px}
+  .rec-head::before{content:''; position:absolute; left:0; top:3px; bottom:3px; width:4px; border-radius:2px; background:var(--accent)}
+  .cond-bar{
+    display:flex; align-items:center; gap:8px; background:#eef5ff; border-radius:12px;
+    padding:10px 12px; font-size:12px; color:var(--ink-2); line-height:1.5;
+  }
+  .cond-ic{width:16px; height:16px; flex:none; color:var(--accent)}
+  #condText{flex:1; min-width:0}
+  .refill{flex:none; color:var(--accent); font-weight:600; text-decoration:none; font-size:12px; white-space:nowrap}
+  .rel-note{margin:10px 0 0; padding:10px 12px; border-radius:10px; background:#eef5ff; color:var(--ink-2); font-size:12px; line-height:1.6}
+  .result-toolbar{display:flex; margin-top:12px}
+  .rec-list{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:10px}
+  .rec-card{
+    display:flex; gap:12px; align-items:flex-start; background:var(--card);
+    border:1px solid var(--line); border-radius:16px; padding:14px;
+    text-decoration:none; color:inherit; box-shadow:0 4px 14px rgba(31,111,235,.05);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .rec-icon{width:52px; height:52px; border-radius:12px; background:#eef5ff; display:grid; place-items:center; flex:none; color:var(--accent)}
+  .rec-icon svg{width:28px; height:28px}
+  .rec-body{flex:1; min-width:0}
+  .rec-name{font-size:16px; font-weight:700; margin-bottom:4px}
+  .rec-tags{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:4px}
+  .rec-level{font-size:11.5px; color:#1f6feb; background:#eaf2ff; border-radius:999px; padding:2px 9px; font-weight:600}
+  .rec-ok{font-size:11.5px; color:#0d7a4a; background:#e7f5ee; border-radius:999px; padding:2px 9px; font-weight:600}
+  .rec-rel{font-size:11.5px; color:#5b6270; background:#eef0f3; border-radius:999px; padding:2px 9px; font-weight:600}
+  .rec-desc{font-size:12px; color:var(--ink-2); line-height:1.5; margin-bottom:4px}
+  .rec-cond{font-size:11.5px; color:var(--ink-3); line-height:1.5; border-top:1px dashed var(--line-2); padding-top:6px}
+  .rec-money{font-size:11.5px; color:var(--ink-2); margin-top:3px}
+  .rec-money b{color:#b4232a; font-size:13px}
+  .rec-chev{color:var(--ink-3); font-size:20px; align-self:center; flex:none}
+  .load-more{
+    width:100%; margin-top:12px; padding:12px; border:1px dashed var(--line);
+    border-radius:12px; background:var(--card); color:var(--accent);
+    font-size:13px; font-weight:600; font-family:inherit;
+  }
+  .tip-box{
+    display:flex; gap:8px; background:#eef5ff; border-radius:12px; padding:12px;
+    margin-top:14px; font-size:12px; color:var(--ink-2); line-height:1.6;
+  }
+  .tip-ic{
+    flex:none; width:18px; height:18px; border-radius:50%; background:var(--accent);
+    color:#fff; display:grid; place-items:center; font-size:11px; font-weight:700; margin-top:1px;
+  }
+  .tip-box a{color:var(--accent)}
+  .rec-empty{padding:24px 12px; text-align:center; color:var(--ink-3); font-size:13px}
+  .desktop-query{display:block; margin-top:18px; text-align:center}
+  .desktop-query button{
+    min-width:280px; min-height:48px; padding:0 30px; border:0; border-radius:12px;
+    background:#1f6feb; color:#fff; font-size:16px; font-weight:700;
+    font-family:inherit; box-shadow:0 8px 20px rgba(31,111,235,.2);
+  }
+  .desktop-query span{display:block; margin-top:6px; font-size:11.5px; color:var(--ink-3)}
+
+  @media(min-width:601px) and (max-width:900px){
+    .rec-list{grid-template-columns:repeat(2,1fr)}
+  }
+
+  .mobile-cta{display:none}
+  .major-hint{font-size:12px}
 
   footer{border-top:1px solid var(--line); margin-top:10px; padding:22px 0 46px; font-size:12.5px; color:var(--ink-3); line-height:1.75}
   footer a{color:var(--ink-2)}
   @media(max-width:600px){
-    h1{font-size:21px}
-    header{padding:26px 0 16px}
-    .cards{grid-template-columns:1fr}
+    body{background:#f2f7ff}
+    .wrap{padding:0 12px}
+
+    /* 头部 */
+    header.hero{
+      margin:0 -12px; padding:24px 20px 18px; position:relative; overflow:hidden;
+      background:linear-gradient(180deg,#e8f2ff 0%,#f5faff 100%);
+      border-radius:0 0 28px 28px; text-align:center;
+    }
+    .hero-back{
+      display:flex; position:absolute; left:8px; top:14px; z-index:2;
+      width:28px; height:36px; align-items:center; justify-content:center;
+      font-size:28px; line-height:1; color:var(--ink); text-decoration:none;
+    }
+    .skyline{
+      display:block; position:absolute; right:-18px; bottom:-4px;
+      width:64%; height:118px; color:#a9c9f2; opacity:.6; pointer-events:none;
+    }
+    h1{font-size:18px; line-height:1.35; margin:0 0 6px; position:relative; z-index:1}
+    .sub{font-size:13.5px; position:relative; z-index:1}
+    .meta-row{
+      display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+      margin-top:14px; position:relative; z-index:1; text-align:left;
+    }
+    .pill{
+      font-size:12px; padding:6px 12px; border-radius:999px;
+      background:rgba(255,255,255,.9); border:1px solid #dbe8fa; color:var(--ink-2);
+    }
+    .meta-counts{font-size:12.5px; flex:1 1 auto}
+    .notice-link{margin-left:auto}
+
+    /* 分区卡片 */
+    .filters,.certs-card{
+      padding:18px 16px; border-radius:20px; border:1px solid #e3eefc;
+      box-shadow:0 6px 20px rgba(31,111,235,.06); margin-bottom:14px;
+    }
+    .section-head{gap:8px; margin-bottom:16px; padding-left:14px}
+    .sec-num,.sec-title{font-size:21px}
+    .sec-sub{font-size:12px}
+
+    /* 表单 */
+    .grid{grid-template-columns:1fr; gap:12px}
+    .field label{font-size:14px; color:var(--ink); margin-bottom:5px}
+    .field select,.field input[type=text]{
+      font-size:16px; min-height:52px; padding:12px 14px; padding-right:40px;
+      border-radius:12px; border-color:#dbe6f5;
+    }
+    .grid .field:nth-child(-n+3){display:flex; align-items:center; gap:12px}
+    .grid .field:nth-child(-n+3) label{flex:0 0 76px; margin:0}
+    .grid .field:nth-child(-n+3) select{flex:1; min-width:0}
+
+    /* 身份提示 */
+    .hint{font-size:12px; padding:9px 10px}
+    .hint.role-hint{
+      display:flex; align-items:flex-start; gap:10px; margin-top:14px;
+      background:#eef5ff; border:1px solid #dbe8fa; border-radius:12px;
+      padding:12px 14px; color:var(--ink-2);
+    }
+    .hint.role-hint::before{
+      content:'i'; flex:none; width:20px; height:20px; border-radius:50%;
+      background:var(--accent); color:#fff; font-size:12px; font-weight:700;
+      display:grid; place-items:center; margin-top:1px;
+    }
+    .hint.role-hint .hint-body{flex:1; line-height:1.6}
+    .major-hint{font-size:11.5px; background:transparent; padding:0; margin-top:10px; color:var(--ink-3); border:0}
+
+    /* 已有证书 */
+    .certs{margin:0; padding:0; border-top:0}
+    .certs-add{gap:10px}
+    .cert-field{flex:1 1 100%}
+    .certs-add input{font-size:16px; min-height:52px; padding:12px 14px; border-radius:12px; border-color:#dbe6f5}
+    .certs-add select{flex:1 1 auto; font-size:16px; min-height:52px; padding:12px 14px; padding-right:40px; border-radius:12px; border-color:#dbe6f5}
+    .certs-add button{min-height:52px; padding:12px 18px; border-radius:12px; font-size:16px; background:#1f6feb; box-shadow:0 6px 14px rgba(31,111,235,.2)}
+    .suggest{max-height:240px}
+    .s-item{padding:10px}
+    .s-item .s-name{font-size:14.5px}
+    .s-item .s-meta{font-size:12px}
+    .skip-note{margin-top:12px}
+
+    /* 工具栏 */
+    .toolbar{gap:8px; margin-bottom:10px}
+    .toolbar .field:first-child{flex:1 1 100% !important; min-width:0 !important}
+    .toolbar .field:nth-child(3){flex:1 1 120px; min-width:0 !important}
+    .toolbar .field input{font-size:16px}
+    .toolbar .count{font-size:13px}
+    .seg{flex:0 0 auto; margin-left:auto}
+    .seg button{padding:7px 10px; font-size:12.5px}
+
+    .notice{margin-bottom:10px; border-radius:14px}
+    .notice summary{padding:10px 12px; font-size:12.5px}
+    .notice ul{padding:0 12px 12px 28px; font-size:12px}
+
+    .money .amt{font-size:21px}
+    .breakdown{font-size:11.5px; gap:2px 12px}
+    .points{font-size:11.5px}
+    .why{font-size:11.5px}
+    .lv{gap:5px}
+    .chip{font-size:11.5px; padding:2px 8px}
+
+    .policy{padding-top:18px}
+    .policy h2{font-size:16px}
+    .panel summary{padding:11px 12px; font-size:13px}
+    .panel .panel-body{padding:0 12px 12px; font-size:12px}
+
+    .detail{padding:6px 0 30px}
+    .detail-head h2{font-size:19px}
+    .detail-sub{font-size:12px}
+    .dsec{padding:14px}
+    .fee-table{font-size:11.5px}
+    .fee-table th,.fee-table td{padding:6px 5px}
+    .org p{font-size:12px}
+
+    footer{padding:18px 0 34px; font-size:12px}
+
+    /* 手机端：表单页 ↔ 结果页 */
+    body{padding-bottom:96px}
+    body.results-ready{padding-bottom:0}
+    .toolbar,.notice{display:none}
+    .desktop-query{display:none}
+    body.results-ready .filters,
+    body.results-ready .certs-card{display:none}
+    body.results-ready .result-view{display:block}
+
+    .mobile-cta{
+      display:block; position:fixed; left:0; right:0; bottom:0; z-index:50;
+      padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+      background:linear-gradient(180deg,rgba(242,247,255,.9),#f2f7ff 40%);
+    }
+    .mobile-cta button{
+      width:100%; min-height:52px; border:0; border-radius:14px;
+      background:#1f6feb; color:#fff; font-size:17px; font-weight:700;
+      font-family:inherit; box-shadow:0 8px 20px rgba(31,111,235,.25);
+    }
+    .mobile-cta span{display:block; margin-top:6px; text-align:center; font-size:11.5px; color:var(--ink-3)}
+    body.results-ready .mobile-cta{display:none}
+
+    /* 结果页 */
+    .result-view{padding:4px 0 20px}
+    .result-hero{
+      display:flex; align-items:center; gap:14px;
+      background:linear-gradient(135deg,#eaf3ff,#dbeafe);
+      border:1px solid #dbe8fa; border-radius:18px; padding:16px;
+      margin:8px 0 16px; position:relative; overflow:hidden;
+    }
+    .check{
+      width:54px; height:54px; border-radius:16px; background:#1f6feb; color:#fff;
+      display:grid; place-items:center; font-size:28px; font-weight:800; flex:none;
+      box-shadow:0 8px 18px rgba(31,111,235,.25);
+    }
+    .result-title{font-size:17px; font-weight:800; line-height:1.4}
+    .result-title b{font-size:25px; color:#1f6feb; margin:0 2px}
+    .result-sub{font-size:12px; color:var(--ink-3); margin-top:2px}
+    .rec-head{position:relative; padding-left:12px; font-size:18px; font-weight:800; margin:16px 0 10px}
+    .rec-head::before{content:''; position:absolute; left:0; top:3px; bottom:3px; width:4px; border-radius:2px; background:var(--accent)}
+    .cond-bar{
+      display:flex; align-items:center; gap:8px; background:#eef5ff; border-radius:12px;
+      padding:10px 12px; font-size:11.5px; color:var(--ink-2); line-height:1.5;
+    }
+    .cond-ic{width:16px; height:16px; flex:none; color:var(--accent)}
+    #condText{flex:1; min-width:0}
+    .refill{flex:none; color:var(--accent); font-weight:600; text-decoration:none; font-size:12px; white-space:nowrap}
+    .lookup-row{margin-top:10px; gap:6px}
+    .lookup-row input{font-size:16px; min-height:44px}
+    .lookup-row button{min-height:44px; padding:10px 14px}
+    .rec-list{display:flex; flex-direction:column; gap:10px; margin-top:10px}
+    .rec-card{
+      display:flex; gap:12px; align-items:flex-start; background:var(--card);
+      border:1px solid var(--line); border-radius:16px; padding:14px;
+      text-decoration:none; color:inherit; box-shadow:0 4px 14px rgba(31,111,235,.05);
+      -webkit-tap-highlight-color:transparent;
+    }
+    .rec-icon{width:52px; height:52px; border-radius:12px; background:#eef5ff; display:grid; place-items:center; flex:none; color:var(--accent)}
+    .rec-icon svg{width:28px; height:28px}
+    .rec-body{flex:1; min-width:0}
+    .rec-name{font-size:16px; font-weight:700; margin-bottom:4px}
+    .rec-tags{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:4px}
+    .rec-level{font-size:11.5px; color:#1f6feb; background:#eaf2ff; border-radius:999px; padding:2px 9px; font-weight:600}
+    .rec-ok{font-size:11.5px; color:#0d7a4a; background:#e7f5ee; border-radius:999px; padding:2px 9px; font-weight:600}
+    .rec-desc{font-size:12px; color:var(--ink-2); line-height:1.5; margin-bottom:4px}
+    .rec-cond{font-size:11.5px; color:var(--ink-3); line-height:1.5; border-top:1px dashed var(--line-2); padding-top:6px}
+    .rec-money{font-size:11.5px; color:var(--ink-2); margin-top:3px}
+    .rec-money b{color:#b4232a; font-size:13px}
+    .rec-chev{color:var(--ink-3); font-size:20px; align-self:center; flex:none}
+    .load-more{
+      width:100%; margin-top:12px; padding:12px; border:1px dashed var(--line);
+      border-radius:12px; background:var(--card); color:var(--accent);
+      font-size:13px; font-weight:600; font-family:inherit;
+    }
+    .tip-box{
+      display:flex; gap:8px; background:#eef5ff; border-radius:12px; padding:12px;
+      margin-top:14px; font-size:11.5px; color:var(--ink-2); line-height:1.6;
+    }
+    .tip-ic{
+      flex:none; width:18px; height:18px; border-radius:50%; background:var(--accent);
+      color:#fff; display:grid; place-items:center; font-size:11px; font-weight:700; margin-top:1px;
+    }
+    .tip-box a{color:var(--accent)}
+    .rec-empty{padding:24px 12px; text-align:center; color:var(--ink-3); font-size:13px}
+
+    body.is-detail{background:var(--bg); padding-bottom:0}
+    body.is-detail .mobile-cta{display:none}
+    body.is-detail .result-view{display:none}
+    body.is-detail header.hero{background:transparent; border-radius:0}
+    body.is-detail .skyline,body.is-detail .hero-back{display:none}
   }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
+  <header class="hero">
+    <a class="hero-back" href="#/" aria-label="返回">‹</a>
+    <svg class="skyline" viewBox="0 0 420 150" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M0 138h420"/>
+        <path d="M26 138V104h26v34M60 138V92h18v46M86 138V112h28v26M124 138V98h16v40M148 138V110h24v28"/>
+        <path d="M234 138V62M234 62l-8-18h16l-8 18M234 98a7 7 0 1 0 0-14 7 7 0 0 0 0 14M234 120a9 9 0 1 0 0-18 9 9 0 0 0 0 18"/>
+        <path d="M266 138V90l10-12 10 12v48M274 102h12M274 114h12M274 126h12"/>
+        <path d="M302 138V84l18-12 18 12v54M308 94h24M308 106h24M308 118h24"/>
+        <path d="M354 138V62q0-12 12-12t12 12v76M362 68h16M360 82h20M358 96h24M356 110h28M354 124h32"/>
+        <path d="M196 138q18-24 36 0"/>
+      </g>
+    </svg>
     <h1>上海职业技能等级证书 · 能考哪些</h1>
-    <p class="sub">填写你的情况，看在上海可以报考哪些证书、能报到几级。</p>
+    <p class="sub">填写个人情况，查看适合报考的证书等级。</p>
     <div class="meta-row" id="metaRow"></div>
   </header>
 
   <section class="filters">
+    <div class="section-head">
+      <span class="sec-num">01</span><span class="sec-title">个人情况</span>
+      <span class="sec-sub">完善以下信息</span>
+    </div>
     <div class="grid">
       <div class="field">
         <label for="role">当前身份</label>
@@ -276,21 +625,28 @@
         <select id="jobGroup"></select>
       </div>
       <div class="field">
-        <label for="district">所在区（看有无区补）</label>
+        <label for="district">所在区（若有区补）</label>
         <select id="district"></select>
       </div>
     </div>
 
     <p class="hint role-hint" id="roleHint"></p>
 
+    <p class="hint major-hint"><b>专业不是报考门槛</b>：任何专业都能报五级。专业的作用是可凭「相关专业」减免从业年限，按每张证书逐项判断。例：<b>统计学类</b>对人工智能训练师算相关，对健康照护师就不算。</p>
+  </section>
+
+  <section class="certs-card">
+    <div class="section-head">
+      <span class="sec-num">02</span><span class="sec-title">已有证书</span>
+      <span class="sec-sub">可选。有证的可选择比已有高的等级；没有就留空。</span>
+    </div>
     <div class="certs">
-      <div class="certs-head">
-        <span class="certs-label">我已经有的证书</span>
-        <span class="certs-sub">可选。有证的话只推荐比它更高的等级；没有就留空。</span>
-      </div>
       <div class="certs-add">
-        <input id="certName" list="certList" placeholder="输入证书名称，如：人工智能训练师" autocomplete="off">
-        <datalist id="certList"></datalist>
+        <div class="cert-field">
+          <input id="certName" placeholder="输入证书名称，如：人工智能训练师" autocomplete="off"
+                 aria-autocomplete="list" aria-controls="certSuggest" aria-expanded="false">
+          <div id="certSuggest" class="suggest" role="listbox" hidden></div>
+        </div>
         <select id="certLevel">
           <option value="5">五级 / 初级工</option>
           <option value="4">四级 / 中级工</option>
@@ -298,32 +654,17 @@
           <option value="2">二级 / 技师</option>
           <option value="1">一级 / 高级技师</option>
         </select>
-        <button id="certAdd" type="button">添加</button>
+        <button id="certAdd" type="button">＋ 添加</button>
       </div>
+      <p id="certMsg" class="cert-msg" hidden></p>
       <div id="certChips" class="certs-chips" hidden></div>
     </div>
-
-    <p class="hint"><b>专业不是报考门槛</b>：任何专业都能报五级。专业的作用是可凭「相关专业」减免从业年限，按每张证书逐项判断。例：<b>统计学类</b>对人工智能训练师算相关，对健康照护师就不算。</p>
+    <p class="skip-note">没有证书？可以跳过。</p>
+    <div class="desktop-query">
+      <button type="button" id="desktopQuery">查询可报考证书</button>
+      <span>根据个人条件匹配可报考等级</span>
+    </div>
   </section>
-
-  <div class="toolbar">
-    <div class="field" style="flex:1 1 220px; min-width:180px">
-      <input type="text" id="q" placeholder="搜索证书名称，如：电工、育婴、人工智能" autocomplete="off">
-    </div>
-    <div class="count">共 <b id="cnt">0</b> 项可报</div>
-    <div class="field" style="min-width:150px">
-      <select id="cat" aria-label="按类别筛选">
-        <option value="">全部类别</option>
-        <option value="A">仅 A 类</option>
-        <option value="B">仅 B 类</option>
-        <option value="C">仅 C 类</option>
-      </select>
-    </div>
-    <div class="seg" id="sort">
-      <button data-sort="smart" class="on">相关优先</button>
-      <button data-sort="name">按名称</button>
-    </div>
-  </div>
 
   <details class="notice">
     <summary><b>申领前必看</b>：在职每年 1 次 · 同职业同等级限 1 次 · 4 类证书不能领</summary>
@@ -335,13 +676,74 @@
     </ul>
   </details>
 
-  <main class="cards" id="cards"></main>
+  <section class="result-view" id="resultView">
+    <div class="result-hero">
+      <div class="check" aria-hidden="true">✓</div>
+      <div class="result-hero-body">
+        <div class="result-title">为你匹配到 <b id="matchCount">0</b> 个可报考的证书</div>
+        <div class="result-sub">基于你的个人情况和政策要求推荐</div>
+      </div>
+    </div>
+
+    <div class="rec-head">推荐结果</div>
+
+    <div class="cond-bar">
+      <svg class="cond-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+      <span id="condText">当前条件：—</span>
+      <a class="refill" id="refill" href="#">重新填写 ›</a>
+    </div>
+
+    <p class="rel-note" id="relNote" hidden></p>
+
+    <div class="lookup-row">
+      <input id="lookupName" list="lookupList" aria-label="要查询的证书名称" placeholder="有想查的证书？输入名称，查能不能报" autocomplete="off">
+      <datalist id="lookupList"></datalist>
+      <button id="lookupBtn" type="button">查这个证</button>
+    </div>
+    <p class="lookup-note" id="lookupNote" hidden></p>
+
+    <div class="toolbar result-toolbar">
+      <div class="count">共 <b id="cnt">0</b> 项可报</div>
+      <div class="field" style="min-width:150px">
+        <select id="cat" aria-label="按类别筛选">
+          <option value="">全部类别</option>
+          <option value="A">仅 A 类</option>
+          <option value="B">仅 B 类</option>
+          <option value="C">仅 C 类</option>
+        </select>
+      </div>
+      <div class="seg" id="sort">
+        <button data-sort="smart" class="on">相关优先</button>
+        <button data-sort="name">按名称</button>
+      </div>
+    </div>
+
+    <div id="recList" class="rec-list"></div>
+    <button id="loadMore" class="load-more" type="button" hidden></button>
+
+    <div class="tip-box">
+      <span class="tip-ic" aria-hidden="true">i</span>
+      <div>温馨提示：以上结果基于当前政策和您的个人情况生成，具体报考条件请以官方最新通知为准。<a href="#policy">查看申领规则</a></div>
+    </div>
+  </section>
 
   <section class="detail" id="detail" hidden></section>
 
   <section class="policy" id="policy">
     <h2>政策说明</h2>
     <p class="policy-sub">补贴比例按申领时的身份分档，依据 沪人社规〔2025〕7号；具体以人社部门经办审核为准。</p>
+
+    <details class="panel">
+      <summary>补贴申领规则</summary>
+      <div class="panel-body">
+        <ul>
+          <li><b>年度次数</b>：在职人员每年可申请 1 次；其他身份每年最多 3 次（培训补贴与提升补贴合并计算）。</li>
+          <li><b>同一职业同一等级</b>补贴只领 1 次；同职业升到更高等级、换一个职业可以再领，但占用当年次数。</li>
+          <li>证书颁发之日起 <b>12 个月内</b>申请（毕业学年学生、养老护理、家政类为 24 个月），随申办或区就业促进中心办理。</li>
+          <li><b>不能领</b>：企业直接认定、竞赛晋升、境外证书、公务员/事业编非技能岗位。</li>
+        </ul>
+      </div>
+    </details>
 
     <details class="panel">
       <summary>相关但不同的政策</summary>
@@ -377,7 +779,13 @@
   </footer>
 </div>
 
+<div class="mobile-cta" id="mobileCta">
+  <button type="button" id="mobileQuery">查询可报考证书</button>
+  <span>根据个人条件匹配可报考等级</span>
+</div>
+
 <script src="data/catalog.js"></script>
+<script src="data/search.js"></script>
 <script src="data/subsidy.js"></script>
 <script src="data/district.js"></script>
 <script src="data/points.js"></script>
@@ -391,19 +799,29 @@
   const C = window.CATALOG, M = window.CATALOG_META, R = window.RULES,
         S = window.SUBSIDY, D = window.DISTRICTS || [],
         PROV = window.PROVIDERS || {}, ORGS = window.ORGS || {},
-        DETAILS = window.CERT_DETAILS || {}, GUIDE = window.APPLY_GUIDE || {};
+        DETAILS = window.CERT_DETAILS || {}, GUIDE = window.APPLY_GUIDE || {},
+        SEARCH = window.CERT_SEARCH || {
+          match(item, raw){
+            const q = String(raw || '').trim().toLowerCase();
+            return !!q && (item.name.toLowerCase().includes(q) || String(item.code).toLowerCase().includes(q));
+          },
+          query(list, raw, limit = 8){
+            return list.filter(x => this.match(x, raw)).slice(0, limit);
+          }
+        };
   const $ = id => document.getElementById(id);
   const LEVELS = [5,4,3,2,1];
 
-  $('metaRow').innerHTML = [
-    `目录版本 ${M.version}`,
-    `${M.docNo}`,
-    `共 ${M.count} 个项目`,
-    `A类 ${C.filter(x=>x.cat==='A').length}`,
-    `B类 ${C.filter(x=>x.cat==='B').length}`,
-    `C类 ${C.filter(x=>x.cat==='C').length}`
-  ].map(t=>`<span class="pill">${t}</span>`).join('') +
-    `<a class="pill" href="#policy">申领须知 ↓</a>`;
+  const nA = C.filter(x => x.cat === 'A').length,
+        nB = C.filter(x => x.cat === 'B').length,
+        nC = C.filter(x => x.cat === 'C').length;
+  const cal = `<svg class="cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>`;
+  $('metaRow').innerHTML =
+    `<span class="pill">${cal}目录版本 ${M.version}</span>` +
+    `<span class="pill">${M.docNo}</span>` +
+    `<span class="pill">共 ${M.count} 个项目</span>` +
+    `<span class="meta-counts">A类 ${nA} · B类 ${nB} · C类 ${nC}</span>` +
+    `<a class="notice-link" href="#policy">申领须知 <span aria-hidden="true">›</span></a>`;
   $('srcCat').href = M.source;
 
   $('edu').innerHTML = Object.entries(R.eduLabel)
@@ -421,26 +839,37 @@
   $('jobGroup').innerHTML =
     `<option value="">不确定 / 其他</option>` +
     jgs.map(g => `<option value="${g.code}">${escapeHtml(g.name)}</option>`).join('');
-  $('certList').innerHTML = C.map(x => `<option value="${escapeHtml(x.name)}"></option>`).join('');
 
   $('role').innerHTML = S.identity.map(i => `<option value="${i.id}">${i.label}</option>`).join('');
   $('district').innerHTML = D.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
 
-  let state = { sort: 'smart', cat: '', q: '', heldCerts: [], listScroll: null };
+  const isMobile = () => window.matchMedia('(max-width: 600px)').matches;
+  const SHOW_INITIAL = 3, LOAD_STEP = 20;
+  let state = { sort: 'smart', cat: '', heldCerts: [], listScroll: null, visibleCount: 3, lastRows: [], lastCtx: null };
 
   // 区级叠加补贴。区补按等级给，专项/不分等级项目不在区补范围内。
   function calcDistrict(item, level, ctx){
     const d = D.find(x => x.id === ctx.districtId);
     if (!d || !d.table || !level) return { amount: 0, district: d };
-    // minLevel 是"从几级起补"，等级数值越大级别越低
-    if (d.minLevel && level > d.minLevel)
-      return { amount: 0, district: d, why: `该区从 ${R.shortLevel[d.minLevel]} 起补` };
+    // 毕业学年学生优先用学生表；学生表明确列出的等级不受 minLevel 限制
     const isStudent = ctx.roleId === 'student' || ctx.roleId === 'student_stay';
-    const tbl = (isStudent && d.studentTable) ? d.studentTable : d.table;
-    let v = tbl[item.cat]?.[level];
+    const stu = (isStudent && d.studentTable) ? d.studentTable : null;
+    let v = stu ? stu[item.cat]?.[level] : undefined;
+    if (v == null){
+      // minLevel 是"从几级起补"，等级数值越大级别越低
+      if (d.minLevel && level > d.minLevel)
+        return { amount: 0, district: d, why: `该区从 ${R.shortLevel[d.minLevel]} 起补` };
+      v = d.table[item.cat]?.[level];
+    }
     if (v == null) return { amount: 0, district: d };
     if (d.coefApplies) v = v * ctx.coef;
     return { amount: Math.round(v), district: d };
+  }
+
+  // 详情里明确标注“未开考”的等级不推荐；只是没收录费用/信息的等级仍按通用规则计算
+  function levelOfferedOut(item, lv){
+    const d = DETAILS[item.name];
+    return !!(d && (d.levels || []).some(x => x.level === lv && x.offered === false));
   }
 
   // 判断单张证书能报到哪一级
@@ -449,8 +878,8 @@
     // 从业年限只对「本职业 / 同领域」的证书有效
     const sameGroup = !ctx.jobGroup || item.group === ctx.jobGroup;
     const yearsUsable = sameGroup ? ctx.years : 0;
-    // 已持等级只认这本证书本身的等级
-    const rec = (ctx.heldCerts || []).find(c => c.code === item.code);
+    // 已持等级只认这本证书本身的等级（名称唯一；编码「——」会重复，不能按编码）
+    const rec = (ctx.heldCerts || []).find(c => c.name === item.name);
     const heldUsable = rec ? rec.level : 0;
 
     if (item.kind !== '等级') {
@@ -464,6 +893,7 @@
     for (const lv of LEVELS){
       // 等级序号：5=五级(最低) … 1=一级(最高)，只能申报序号更小的
       if (heldUsable > 0 && lv >= heldUsable) continue;
+      if (levelOfferedOut(item, lv)) continue;
       const r = R.check({ level: lv, held: heldUsable, years: yearsUsable, edu: ctx.edu, majorRelated: related });
       reasons.push({ lv, ...r });
       if (r.ok) eligible.push(lv);
@@ -499,24 +929,20 @@
 
   function render(){
     const role = currentRole();
-    $('roleHint').innerHTML = `<b>${escapeHtml(role.label)}</b>：${escapeHtml(role.detail || role.note || '')}`;
+    $('roleHint').innerHTML = `<span class="hint-body"><b>${escapeHtml(role.label)}</b>：${escapeHtml(role.detail || role.note || '')}</span>`;
     const ctx = currentCtx();
 
     let rows = C.map(it => evaluate(it, ctx)).filter(Boolean);
     if (state.cat) rows = rows.filter(r => r.item.cat === state.cat);
-    if (state.q) {
-      const q = state.q.toLowerCase();
-      rows = rows.filter(r =>
-        r.item.name.toLowerCase().includes(q) || String(r.item.code).includes(q));
-    }
 
-    // 排序：专业对口 → 补贴金额高 → 等级高
+    // 排序：职业方向同领域 → 专业对口 → 补贴金额高 → 等级高
     const total = r => (r.amount || 0) + (r.district?.amount || 0);
     if (state.sort === 'smart'){
+      const score = r => (r.sameGroup ? 2 : 0) + (r.related ? 1 : 0);
       rows.sort((a, b) => {
-        // 1) 专业对口优先
-        const ra = a.related ? 1 : 0, rb = b.related ? 1 : 0;
-        if (ra !== rb) return rb - ra;
+        // 1) 职业方向同领域优先，其次专业对口
+        const sa = score(a), sb = score(b);
+        if (sa !== sb) return sb - sa;
         // 2) 补贴金额高的优先（市级 + 区补）
         const ta = total(a), tb = total(b);
         if (ta !== tb) return tb - ta;
@@ -531,11 +957,104 @@
 
     $('cnt').textContent = rows.length;
 
-    if (!rows.length){
-      $('cards').innerHTML = `<div class="empty" style="grid-column:1/-1"><b>没有符合条件的项目</b>换个条件试试，比如调整从业年限或专业</div>`;
+    state.lastRows = rows;
+    state.lastCtx = ctx;
+    const initial = isMobile() ? SHOW_INITIAL : 6;
+    state.visibleCount = Math.min(initial, rows.length);
+    renderResultView();
+  }
+
+  // ---- 手机端结果页 ----
+  function conditionSummary(ctx){
+    const role = currentRole();
+    const edu = R.eduLabel[$('edu').value] || '';
+    const years = $('years').selectedOptions[0]?.text || '';
+    const major = $('majorGroup').value ||
+      ($('jobGroup').value ? ($('jobGroup').selectedOptions[0]?.text || '') : '') ||
+      '不确定 / 其他';
+    const dist = currentDistrictName();
+    return ['当前条件：' + role.label, edu, years, major, dist].filter(Boolean).join(' · ');
+  }
+
+  function iconFor(it){
+    const t = (it.groupName || '') + it.name;
+    const svg = paths => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+    if (/人工智能|软件|计算机|信息|数据|网络|互联网|通信|设计/.test(t)) return svg('<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>');
+    if (/制造|机械|电气|焊|钳|车工|数控|模具|设备/.test(t)) return svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>');
+    if (/烹调|面点|咖啡|茶|食品|营养|餐厅|烹饪/.test(t)) return svg('<path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V8z"/><path d="M17 9h2a3 3 0 0 1 0 6h-2"/>');
+    if (/护理|养老|健康|医疗|康复/.test(t)) return svg('<path d="M12 20s-7-4.5-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.5-7 9-7 9z"/>');
+    if (/教育|培训|保育|育婴|教师/.test(t)) return svg('<path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/>');
+    if (/建筑|工程|电梯|维修|安装|装修/.test(t)) return svg('<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2"/>');
+    if (/汽车|运输|物流|航空|轨道|驾驶|快递/.test(t)) return svg('<rect x="2" y="7" width="11" height="9" rx="1"/><path d="M13 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>');
+    if (/美容|美发|化妆/.test(t)) return svg('<circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><path d="M8 8l12 12M8 16L20 4"/>');
+    if (/人力|管理|财务|商务|营销|电商|行政/.test(t)) return svg('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18"/>');
+    return svg('<path d="M6 2h9l4 4v16H6z"/><path d="M15 2v5h5M9 12h6M9 16h6"/>');
+  }
+
+  function resultCard(r){
+    const it = r.item;
+    const level = r.uni ? '不分等级' : R.levelNames[r.best];
+    const reason = r.uni ? '不分等级，按证书要求申报'
+      : (r.reasons.find(x => x.lv === r.best && x.ok)?.reason || '');
+    const total = (r.amount || 0) + (r.district?.amount || 0);
+    const desc = (DETAILS[it.name] && DETAILS[it.name].desc) || it.groupName || '';
+    const tags = [
+      `<span class="rec-level">${escapeHtml(level)}</span>`,
+      `<span class="rec-ok">可报考</span>`
+    ];
+    if (r.sameGroup && state.lastCtx && state.lastCtx.jobGroup) tags.push('<span class="rec-rel">同领域</span>');
+    if (r.related) tags.push('<span class="rec-rel">专业对口</span>');
+    return `
+    <a class="rec-card" href="#/cert/${encodeURIComponent(it.name)}">
+      <div class="rec-icon">${iconFor(it)}</div>
+      <div class="rec-body">
+        <div class="rec-name">${escapeHtml(it.name)}</div>
+        <div class="rec-tags">${tags.join('')}</div>
+        <div class="rec-desc">${escapeHtml(desc)}</div>
+        <div class="rec-cond">报考条件：${escapeHtml(reason)}</div>
+        ${total ? `<div class="rec-money">预计补贴 <b>¥${total.toLocaleString('zh-CN')}</b></div>` : ''}
+      </div>
+      <span class="rec-chev" aria-hidden="true">›</span>
+    </a>`;
+  }
+
+  function renderResultView(){
+    const rows = state.lastRows || [];
+    const ctx = state.lastCtx || currentCtx();
+    const n = rows.length;
+    $('matchCount').textContent = n;
+    $('condText').textContent = conditionSummary(ctx);
+    const relNote = $('relNote');
+    if (!n || (!ctx.majorGroup && !ctx.jobGroup)){
+      relNote.hidden = true;
+    } else {
+      const anyRel = rows.some(r => r.related);
+      const anyGrp = rows.some(r => r.sameGroup && ctx.jobGroup);
+      let msg = '';
+      if (!anyRel && !anyGrp){
+        if (ctx.majorGroup && ctx.jobGroup) msg = '你的专业和职业方向暂未匹配到明显对口的证书，以下按补贴金额排序，仅供参考。';
+        else if (ctx.majorGroup) msg = `你的专业（${ctx.majorGroup}）暂未匹配到证书；以下按补贴金额排序，仅供参考。`;
+        else if (ctx.jobGroup) msg = '你的职业方向暂未匹配到明显对口的证书，以下按补贴金额排序，仅供参考。';
+      } else if (!anyRel && ctx.majorGroup){
+        msg = `你的专业（${ctx.majorGroup}）暂未匹配到证书；以下优先按职业方向推荐。`;
+      } else if (!anyGrp && ctx.jobGroup){
+        msg = '你的职业方向暂未匹配到证书；以下优先按专业对口推荐。';
+      }
+      relNote.hidden = !msg;
+      relNote.textContent = msg;
+    }
+    const list = $('recList');
+    if (!n){
+      list.innerHTML = `<div class="rec-empty">没有符合条件的证书，换个条件试试。</div>`;
+      const lm0 = $('loadMore'); if (lm0) lm0.hidden = true;
       return;
     }
-    $('cards').innerHTML = rows.map(r => card(r, ctx)).join('');
+    const visible = Math.min(state.visibleCount, n);
+    list.innerHTML = rows.slice(0, visible).map(resultCard).join('');
+    const more = n - visible;
+    const lm = $('loadMore');
+    lm.hidden = more <= 0;
+    if (more > 0) lm.textContent = `查看更多 ${more} 个证书`;
   }
 
   // ---- 卡片 / 详情共用区块 ----
@@ -602,25 +1121,6 @@
     return flags.length ? `<div class="flags">${flags.join('')}</div>` : '';
   }
 
-  function card(r, ctx){
-    const it = r.item;
-    const bn = r.uni ? '不分等级' : R.levelNames[r.best];
-    const bestReason = r.uni ? '' : (r.reasons.find(x => x.lv===r.best && x.ok)?.reason || '');
-    return `
-    <a class="card" href="#/cert/${encodeURIComponent(it.name)}">
-      <div class="card-top">
-        <div class="name">${escapeHtml(it.name)}</div>
-        <span class="badge ${it.cat.toLowerCase()}">${it.cat} 类</span>
-      </div>
-      <div class="code">${it.code === '——' ? '不分等级编码' : it.code} · ${escapeHtml(it.groupName || '')}</div>
-      ${moneyBlockHtml(r, ctx, false)}
-      ${pointsBlockHtml(r, ctx)}
-      <div class="lv"><span class="lvlabel">可报等级</span>${levelsHtml(r)}</div>
-      ${bestReason ? `<div class="why">凭什么报 <b>${bn}</b>：${escapeHtml(bestReason)}</div>` : ''}
-      ${flagsHtml(r, ctx)}
-    </a>`;
-  }
-
   // ---- 证书详情 ----
   function feeTotalOf(f){
     if (!f) return 0;
@@ -628,26 +1128,63 @@
     return (f.theory || 0) + (f.practice || 0) + (f.review || 0);
   }
 
-  function feeTableHtml(d){
+  function feeRowCells(f){
+    const hasSplit = f.theory != null || f.practice != null;
+    const hasReview = f.review != null;
+    if (!hasSplit) return `<td class="fee-total">¥${feeTotalOf(f)}</td>`;
+    if (f.theory == null && f.practice == null){
+      return `<td>—</td><td>—</td>${hasReview ? '<td>—</td>' : ''}<td class="fee-total">¥${feeTotalOf(f)}</td>`;
+    }
+    return `<td>¥${f.theory || 0}</td><td>¥${f.practice || 0}</td>${hasReview ? `<td>${f.review ? '¥' + f.review : '—'}</td>` : ''}<td class="fee-total">¥${feeTotalOf(f)}</td>`;
+  }
+
+  // level === undefined：不按当前条件筛选，列出该证书已收录费用的所有等级
+  function feeTableHtml(d, level, uni){
     if (!d || !d.levels || !d.levels.length) return '';
-    const items = d.levels.filter(l => l.offered !== false && l.fee);
-    if (!items.length) return '';
-    const hasSplit = items.some(l => l.fee.theory != null || l.fee.practice != null);
-    const hasReview = items.some(l => l.fee.review != null);
+    const items = d.levels;
+    const nameOf = lv => lv === 'none' ? '不分等级' : (R.levelNames[lv] || `等级 ${lv}`);
+    const recorded = items.filter(l => l.offered !== false).map(l => nameOf(l.level)).join('、');
+
+    if (level === undefined){
+      const rows = items.filter(l => l.offered !== false && l.fee);
+      if (!rows.length){
+        return `<p class="fee-note">该证书已收录等级：${recorded || '暂无'}，考务费暂未收录，以评价机构公告为准。</p>`;
+      }
+      const anySplit = rows.some(l => l.fee.theory != null || l.fee.practice != null);
+      const anyReview = rows.some(l => l.fee.review != null);
+      const head = anySplit
+        ? `<tr><th>等级</th><th>理论</th><th>实操</th>${anyReview ? '<th>综合评审</th>' : ''}<th>合计</th></tr>`
+        : `<tr><th>等级</th><th>考务费</th></tr>`;
+      const body = rows.map(l => `<tr><td>${nameOf(l.level)}</td>${feeRowCells(l.fee)}</tr>`).join('');
+      return `<p class="fee-level">按当前填写条件暂不可报，以下为已收录的考务费（供参考）</p>` +
+        `<table class="fee-table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+    }
+
+    if (!uni && level == null){
+      return `<p class="fee-note">按当前填写条件暂无可匹配等级${recorded ? `；该证书已收录等级：${recorded}` : ''}，费用以评价机构公告为准。</p>`;
+    }
+    const row = uni
+      ? items.find(l => l.level === 'none')
+      : items.find(l => l.level === level);
+    const current = uni ? '不分等级' : nameOf(level);
+    if (!row){
+      return `<p class="fee-note">当前查看：<b>${current}</b>。该等级的报名与费用暂未收录${recorded ? `；已收录等级：${recorded}` : ''}，以评价机构公告为准。</p>`;
+    }
+    if (row.offered === false){
+      return `<p class="fee-note">当前查看：<b>${nameOf(row.level)}</b>。该等级目前未开考，具体以评价机构公告为准。</p>`;
+    }
+    if (!row.fee){
+      if (row.note) return `<p class="fee-note">当前查看：<b>${nameOf(row.level)}</b>。${escapeHtml(row.note)}。</p>`;
+      return `<p class="fee-note">当前查看：<b>${nameOf(row.level)}</b>。该等级的考务费暂未收录，以评价机构公告为准。</p>`;
+    }
+    const f = row.fee;
+    const hasSplit = f.theory != null || f.practice != null;
+    const hasReview = f.review != null;
+    const name = nameOf(row.level);
     const head = hasSplit
       ? `<tr><th>等级</th><th>理论</th><th>实操</th>${hasReview ? '<th>综合评审</th>' : ''}<th>合计</th></tr>`
       : `<tr><th>等级</th><th>考务费</th></tr>`;
-    const rows = items.map(l => {
-      const f = l.fee;
-      const name = R.levelNames[l.level] || ('等级 ' + l.level);
-      const total = feeTotalOf(f);
-      if (!hasSplit) return `<tr><td>${name}</td><td class="fee-total">¥${total}</td></tr>`;
-      if (f.theory == null && f.practice == null){
-        return `<tr><td>${name}</td><td>—</td><td>—</td>${hasReview ? '<td>—</td>' : ''}<td class="fee-total">¥${total}</td></tr>`;
-      }
-      return `<tr><td>${name}</td><td>¥${f.theory || 0}</td><td>¥${f.practice || 0}</td>${hasReview ? `<td>${f.review ? '¥' + f.review : '—'}</td>` : ''}<td class="fee-total">¥${total}</td></tr>`;
-    }).join('');
-    return `<table class="fee-table"><thead>${head}</thead><tbody>${rows}</tbody></table>`;
+    return `<p class="fee-level">当前等级：<b>${name}</b></p><table class="fee-table"><thead>${head}</thead><tbody><tr><td>${name}</td>${feeRowCells(f)}</tr></tbody></table>`;
   }
 
   function altMoneyLine(item, ctx, r){
@@ -667,6 +1204,20 @@
     return parts.length
       ? `<p class="small muted" style="margin:8px 0 0">其他身份参考：${parts.join('；')}（区补按对应规则，以实际身份和审核为准）</p>`
       : '';
+  }
+
+  function districtInfoHtml(ctx){
+    const d = D.find(x => x.id === ctx.districtId);
+    if (!d || d.id === 'city' || !d.conditions || !d.conditions.length) return '';
+    const notes = [];
+    if (d.studentNote) notes.push(d.studentNote);
+    if (d.uplift) notes.push(d.uplift);
+    return `<div class="dsec">
+      <h3>${escapeHtml(d.name)}区级补贴条件</h3>
+      <ul class="small">${d.conditions.map(c => `<li>${escapeHtml(c)}</li>`).join('')}</ul>
+      ${notes.map(n => `<p class="small muted">${escapeHtml(n)}</p>`).join('')}
+      ${d.source ? `<p class="small muted">依据：${escapeHtml(d.source)}</p>` : ''}
+    </div>`;
   }
 
   function uniqueProviders(list){
@@ -738,7 +1289,7 @@
         <h3>报名与费用</h3>
         ${d && d.intro ? `<p class="small">${escapeHtml(d.intro)}</p>` : ''}
         ${trainingLine}
-        ${feeTableHtml(d)}
+        ${feeTableHtml(d, r ? r.best : undefined, r ? r.uni : undefined)}
         ${d && d.feeNote ? `<p class="small muted">${escapeHtml(d.feeNote)}</p>` : ''}
         ${d && d.applyNote ? `<p class="small">${escapeHtml(d.applyNote)}</p>` : ''}
         ${d ? '' : `<p class="small muted">该证书的考务费暂未收录，以评价机构公告为准。</p>`}
@@ -746,6 +1297,8 @@
         ${declare ? `<h3 style="margin-top:14px">通用说明</h3><ul class="small">${declare}</ul>` : ''}
         ${(!d && !provs.length) ? `<p class="small muted">该证书的报名信息暂未收录，以人社部门及评价机构公告为准。</p>` : ''}
       </div>
+
+      ${districtInfoHtml(ctx)}
 
       ${faq ? `<div class="dsec"><h3>常见问题</h3>${faq}</div>` : ''}
       <div class="dsec">
@@ -815,23 +1368,122 @@
       `<button data-i="${i}" title="移除" aria-label="移除">×</button></span>`
     ).join('');
   }
+
+  function showCertMsg(text){
+    const el = $('certMsg');
+    if (!el) return;
+    el.textContent = text;
+    el.hidden = false;
+  }
+  function hideCertMsg(){
+    const el = $('certMsg');
+    if (el) el.hidden = true;
+  }
+
+  // 证书名联想：按名称/编码包含匹配，最多 8 条
+  let sugItems = [], sugIndex = -1;
+
+  function certCandidates(q){
+    return SEARCH.query(C, q, 8);
+  }
+  function renderSuggest(){
+    const input = $('certName'), box = $('certSuggest');
+    const q = input.value.trim();
+    if (!q){ hideSuggest(); return; }
+    sugItems = certCandidates(q);
+    sugIndex = -1;
+    box.innerHTML = sugItems.length
+      ? sugItems.map((x, i) => `
+        <div class="s-item" role="option" aria-selected="false" data-i="${i}">
+          <span class="s-name">${escapeHtml(x.name)}</span>
+          <span class="s-meta">${x.code === '——' ? '不分等级编码' : escapeHtml(x.code)} · ${escapeHtml(x.groupName || '')}</span>
+        </div>`).join('')
+      : `<div class="s-empty">没有找到「${escapeHtml(q)}」，换个关键词试试</div>`;
+    box.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  }
+  function hideSuggest(){
+    const box = $('certSuggest');
+    box.hidden = true;
+    box.innerHTML = '';
+    sugItems = []; sugIndex = -1;
+    $('certName').setAttribute('aria-expanded', 'false');
+  }
+  function highlightSuggest(){
+    const box = $('certSuggest');
+    [...box.querySelectorAll('.s-item')].forEach((el, i) => {
+      const on = i === sugIndex;
+      el.classList.toggle('on', on);
+      el.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on) el.scrollIntoView({ block: 'nearest' });
+    });
+  }
+  function chooseSuggest(i){
+    const item = sugItems[i];
+    if (!item) return;
+    $('certName').value = item.name;
+    $('certName').style.borderColor = '';
+    hideCertMsg();
+    hideSuggest();
+  }
+
   function addHeldCert(){
-    const name = $('certName').value.trim();
-    const level = +$('certLevel').value;
     const input = $('certName');
+    const name = input.value.trim();
+    const level = +$('certLevel').value;
     if (!name) return;
-    const hit = C.find(x => x.name === name);
-    if (!hit){ input.style.borderColor = 'var(--a)'; input.focus(); return; }
+    let hit = C.find(x => x.name === name);
+    if (!hit){
+      const cands = certCandidates(name);
+      if (cands.length === 1) hit = cands[0];
+    }
+    if (!hit){
+      input.style.borderColor = 'var(--a)';
+      showCertMsg(`没有找到「${name}」，请从下拉候选里选择`);
+      input.focus();
+      return;
+    }
     input.style.borderColor = '';
-    const i = state.heldCerts.findIndex(c => c.code === hit.code);
+    hideCertMsg();
+    const i = state.heldCerts.findIndex(c => c.name === hit.name);
     if (i >= 0) state.heldCerts[i].level = level;
     else state.heldCerts.push({ code: hit.code, name: hit.name, level });
     input.value = '';
+    hideSuggest();
     renderHeldCerts(); render();
   }
+
   $('certAdd').addEventListener('click', addHeldCert);
+  $('certName').addEventListener('input', () => {
+    $('certName').style.borderColor = '';
+    hideCertMsg();
+    renderSuggest();
+  });
+  $('certName').addEventListener('focus', () => {
+    if ($('certName').value.trim()) renderSuggest();
+  });
+  $('certName').addEventListener('blur', () => setTimeout(hideSuggest, 150));
   $('certName').addEventListener('keydown', e => {
-    if (e.key === 'Enter'){ e.preventDefault(); addHeldCert(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+      e.preventDefault();
+      if ($('certSuggest').hidden) renderSuggest();
+      if (!sugItems.length) return;
+      const n = sugItems.length;
+      sugIndex = e.key === 'ArrowDown' ? (sugIndex + 1) % n : (sugIndex - 1 + n) % n;
+      highlightSuggest();
+      return;
+    }
+    if (e.key === 'Escape'){ hideSuggest(); return; }
+    if (e.key === 'Enter'){
+      e.preventDefault();
+      if (sugIndex >= 0 && sugItems[sugIndex]){ chooseSuggest(sugIndex); return; }
+      if (sugItems.length === 1 && e.target.value.trim() !== sugItems[0].name){ chooseSuggest(0); return; }
+      addHeldCert();
+    }
+  });
+  $('certSuggest').addEventListener('click', e => {
+    const item = e.target.closest('.s-item');
+    if (item) chooseSuggest(+item.dataset.i);
   });
   $('certChips').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -839,10 +1491,13 @@
     renderHeldCerts(); render();
   });
 
-  ['role','district','edu','years','jobGroup','majorGroup','cat'].forEach(id=>{
+  ['role','district','edu','years','jobGroup','majorGroup'].forEach(id=>{
     $(id).addEventListener('change', render);
   });
-  $('q').addEventListener('input', e => { state.q = e.target.value.trim(); render(); });
+  $('cat').addEventListener('change', e => {
+    state.cat = e.target.value;
+    render();
+  });
   $('sort').addEventListener('click', e=>{
     const b = e.target.closest('button'); if(!b) return;
     [...$('sort').children].forEach(x=>x.classList.toggle('on', x===b));
@@ -868,6 +1523,55 @@
     $('applyBody').innerHTML = blocks.join('');
     panel.hidden = false;
   })();
+
+  // 手机端：查询后切到结果页
+  const mq = $('mobileQuery');
+  if (mq) mq.addEventListener('click', () => {
+    document.body.classList.add('results-ready');
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  // 电脑端：02 卡片下方的查询按钮
+  const dq = $('desktopQuery');
+  if (dq) dq.addEventListener('click', () => {
+    document.body.classList.add('results-ready');
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  // 直接查某个证书：跳转到该证书详情
+  const lookupList = $('lookupList');
+  if (lookupList) lookupList.innerHTML = C.map(x => `<option value="${escapeHtml(x.name)}"></option>`).join('');
+  const lookupBtn = $('lookupBtn'), lookupName = $('lookupName'), lookupNote = $('lookupNote');
+  function doLookup(){
+    const q = lookupName.value.trim();
+    if (!q){ lookupNote.hidden = false; lookupNote.textContent = '先输入证书名称。'; return; }
+    const hit = (SEARCH.query(C, q, 1) || [])[0];
+    if (!hit){ lookupNote.hidden = false; lookupNote.textContent = '目录里没有找到这个证书，换个名称试试。'; return; }
+    lookupNote.hidden = true;
+    location.hash = '#/cert/' + encodeURIComponent(hit.name);
+  }
+  if (lookupBtn) lookupBtn.addEventListener('click', doLookup);
+  if (lookupName) lookupName.addEventListener('keydown', e => {
+    if (e.key === 'Enter'){ e.preventDefault(); doLookup(); }
+  });
+  const refill = $('refill');
+  if (refill) refill.addEventListener('click', e => {
+    e.preventDefault();
+    document.body.classList.remove('results-ready');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  const lm = $('loadMore');
+  if (lm) lm.addEventListener('click', () => {
+    state.visibleCount += LOAD_STEP;
+    renderResultView();
+  });
+  // 头部返回：列表页回到顶部，详情页走 #/
+  const hb = document.querySelector('.hero-back');
+  if (hb) hb.addEventListener('click', e => {
+    if (document.body.classList.contains('is-detail')) return;
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
 
   renderHeldCerts();
   render();

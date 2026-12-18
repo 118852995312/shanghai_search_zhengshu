@@ -6,11 +6,11 @@ const vm = require('vm');
 const root = path.resolve(__dirname, '..');
 const sandbox = { window: {}, console };
 vm.createContext(sandbox);
-for (const f of ['data/catalog.js', 'data/subsidy.js', 'data/district.js', 'data/points.js', 'data/rules.js', 'data/details.js', 'data/orgs.js', 'data/providers.js']) {
+for (const f of ['data/catalog.js', 'data/search.js', 'data/subsidy.js', 'data/district.js', 'data/points.js', 'data/rules.js', 'data/details.js', 'data/orgs.js', 'data/providers.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), sandbox, { filename: f });
 }
 const { CATALOG: C, CATALOG_META: M, RULES: R, SUBSIDY: S, DISTRICTS: D, POINTS: PT,
-        CERT_DETAILS: CD, ORGS: OG, PROVIDERS: PV } = sandbox.window;
+        CERT_DETAILS: CD, ORGS: OG, PROVIDERS: PV, CERT_SEARCH: SR } = sandbox.window;
 
 let fail = 0;
 const ok = (cond, msg) => { if (!cond) { fail++; console.log('  ✗ ' + msg); } else console.log('  ✓ ' + msg); };
@@ -41,19 +41,26 @@ ok(!cook.majors.includes('计算机类'), '中式烹调师 不含计算机类');
 function calcDistrict(item, level, ctx){
   const d = D.find(x => x.id === ctx.districtId);
   if (!d || !d.table || !level) return { amount: 0, district: d };
-  if (d.minLevel && level > d.minLevel) return { amount: 0, district: d, why: 'below' };
   const isStudent = ctx.roleId === 'student' || ctx.roleId === 'student_stay';
-  const tbl = (isStudent && d.studentTable) ? d.studentTable : d.table;
-  let v = tbl[item.cat]?.[level];
+  const stu = (isStudent && d.studentTable) ? d.studentTable : null;
+  let v = stu ? stu[item.cat]?.[level] : undefined;
+  if (v == null){
+    if (d.minLevel && level > d.minLevel) return { amount: 0, district: d, why: 'below' };
+    v = d.table[item.cat]?.[level];
+  }
   if (v == null) return { amount: 0, district: d };
   if (d.coefApplies) v = v * ctx.coef;
   return { amount: Math.round(v), district: d };
+}
+function levelOfferedOut(item, lv){
+  const d = CD[item.name];
+  return !!(d && (d.levels || []).some(x => x.level === lv && x.offered === false));
 }
 function evaluate(item, ctx){
   const related = !!(ctx.majorGroup && item.majors && item.majors.includes(ctx.majorGroup));
   const sameGroup = !ctx.jobGroup || item.group === ctx.jobGroup;
   const yearsUsable = sameGroup ? ctx.years : 0;
-  const rec = (ctx.heldCerts || []).find(c => c.code === item.code);
+  const rec = (ctx.heldCerts || []).find(c => c.name === item.name);
   const heldUsable = rec ? rec.level : 0;
   if (item.kind !== '等级') {
     const base = S.table[item.cat]?.none;
@@ -63,6 +70,7 @@ function evaluate(item, ctx){
   const eligible = [], reasons = [];
   for (const lv of [5,4,3,2,1]){
     if (heldUsable > 0 && lv >= heldUsable) continue;
+    if (levelOfferedOut(item, lv)) continue;
     const r = R.check({ level: lv, held: heldUsable, years: yearsUsable, edu: ctx.edu, majorRelated: related });
     reasons.push({ lv, ...r });
     if (r.ok) eligible.push(lv);
@@ -92,7 +100,7 @@ const withHeld = { ...base, edu: 'bachelor', majorGroup: '统计学类', years: 
   heldCerts: [{ code: ai.code, name: '人工智能训练师', level: 3 }] };
 ok(evaluate(ai, withHeld).best === 2, '已持人工智能训练师三级 → 推二级');
 ok(evaluate(byName('电工'), { ...withHeld, jobGroup: '6-24' }).best === 5, '持 AI 三级不影响电工');
-ok(evaluate(ai, { ...base, heldCerts: [{ code: ai.code, level: 1 }] }) === null, '已持一级 → 不再推荐该证书');
+ok(evaluate(ai, { ...base, heldCerts: [{ code: ai.code, name: ai.name, level: 1 }] }) === null, '已持一级 → 不再推荐该证书');
 
 console.log('\n[6] 从业年限只在同领域生效');
 const sm = byName('供应链管理师');
@@ -122,9 +130,10 @@ ok(S.identity.every(i => i.detail && i.detail.length > 10), '每个身份都有�
 
 console.log('\n[8] 区级补贴叠加');
 const pdx = evaluate(scm, { ...base, years: 10, districtId: 'pudong' });
-ok(pdx.district.amount === 1440, `浦东 A类三级 1800×80% = ${pdx.district.amount}`);
-ok(pdx.amount + pdx.district.amount === 4040, `合计 = ${pdx.amount + pdx.district.amount}`);
-ok(evaluate(scm, { ...base, districtId: 'pudong' }).district.amount === 0, '浦东 五级无区补');
+ok(pdx.district.amount === 800, `浦东 A类三级 800（固定） = ${pdx.district.amount}`);
+ok(pdx.amount + pdx.district.amount === 3400, `合计 = ${pdx.amount + pdx.district.amount}`);
+ok(evaluate(scm, { ...base, districtId: 'pudong' }).district.amount === 400, '浦东 五级 400');
+ok(evaluate(byName('人工智能训练师'), { ...withHeld, districtId: 'pudong' }).district.amount === 1000, '浦东 人工智能训练师二级 1000');
 ok(evaluate(scm, { ...base, years: 10, districtId: 'minhang' }).district.amount === 1000, '闵行 三级 1000（不乘系数）');
 ok(evaluate(scm, { ...base, years: 10, districtId: 'songjiang' }).district.amount === 2000, '松江 A类三级 2000');
 ok(evaluate(scm, { ...base, years: 10, districtId: 'baoshan' }).district.amount === 1000, '宝山 高级工 1000（不乘系数）');
@@ -157,12 +166,13 @@ ok(incOf(5, 'voc') === 15, '中职 + 五级 → +15（15 vs 0）');
 const specPts = evaluate(byName('人工智能数据标注'), base).uni ? 0 : PT.skill[3];
 ok(specPts === 0, '专项职业能力证书 不计技能等级积分');
 
-console.log('\n[11] 排序：专业对口 → 金额高 → 等级高');
+console.log('\n[11] 排序：职业方向 → 专业对口 → 金额高 → 等级高');
 const total = r => (r.amount || 0) + (r.district?.amount || 0);
 function sortSmart(rows){
+  const score = r => (r.sameGroup ? 2 : 0) + (r.related ? 1 : 0);
   return [...rows].sort((a, b) => {
-    const ra = a.related ? 1 : 0, rb = b.related ? 1 : 0;
-    if (ra !== rb) return rb - ra;
+    const sa = score(a), sb = score(b);
+    if (sa !== sb) return sb - sa;
     const ta = total(a), tb = total(b);
     if (ta !== tb) return tb - ta;
     const la = a.best ?? 9, lb = b.best ?? 9;
@@ -192,6 +202,18 @@ const sortedNoMajor = sortSmart(rowsNoMajor);
 const moneyNoMajor = sortedNoMajor.map(total);
 ok(moneyNoMajor.every((v, i) => i === 0 || moneyNoMajor[i-1] >= v), '未选专业时按金额递减');
 
+// 职业方向同领域优先于金额/名称
+const adminCtx = { ...base, majorGroup: '经济学类', jobGroup: '3-01' };
+const adminRows = C.map(it => evaluate(it, adminCtx)).filter(Boolean);
+const adminSorted = sortSmart(adminRows);
+const adminTop = adminSorted[0];
+ok(adminTop && (adminTop.item.name === '政务服务办事员' || adminTop.item.name === '退役军人事务员'),
+   `同领域证书排第一：${adminTop && adminTop.item.name}`);
+ok(adminTop && adminTop.sameGroup && adminTop.item.group === '3-01', '第一项与职业方向同领域');
+const semi = adminRows.find(r => r.item.name.includes('半导体'));
+ok(semi && !semi.sameGroup && !semi.related, '半导体 非对口');
+ok(adminSorted.indexOf(adminTop) < adminSorted.indexOf(semi), '同领域排在非对口之前');
+
 console.log('\n[12] 详情与机构数据');
 ok(CD && Object.keys(CD).length > 0, '有证书详情数据');
 ok(Object.keys(CD).every(n => C.some(x => x.name === n)), '详情 key 都能在目录中找到');
@@ -220,6 +242,54 @@ const aiProvs = (PV && PV['人工智能训练师']) || [];
 ok(aiProvs.length >= 3, `人工智能训练师收录 ${aiProvs.length} 家评价机构`);
 ok(aiProvs.some(p => p.org === '上海市人工智能行业协会' && !!OG[p.org]), '协会报名点在通讯录中');
 ok(OG && Object.keys(OG).length >= 6, `机构通讯录 ${OG ? Object.keys(OG).length : 0} 条`);
+
+console.log('\n[13] 证书名联想（名称/编码包含匹配）');
+ok(!!SR, '存在 CERT_SEARCH');
+ok(SR.query(C, '人力').some(x => x.name === '企业人力资源管理师'), '输入「人力」能匹配企业人力资源管理师');
+ok(SR.query(C, '人力').length === 1, `「人力」匹配 ${SR.query(C, '人力').length} 条`);
+ok(SR.query(C, '人工智能').length === 3, `「人工智能」匹配 ${SR.query(C, '人工智能').length} 条`);
+ok(SR.query(C, '4-04-05-05').some(x => x.name === '人工智能训练师'), '按编码能匹配');
+ok(SR.match(C.find(x => x.name === '人工智能训练师'), '智能') === true, '名称中间片段可匹配');
+ok(SR.query(C, '').length === 0, '空输入返回空数组');
+ok(SR.query(C, '   ').length === 0, '纯空格返回空数组');
+ok(SR.query(C, '不存在的证书名').length === 0, '无结果返回空数组');
+ok(SR.query(C, '人力', 1).length === 1, 'limit 生效');
+ok(SR.query(C, '操作工', 3)[0].name === '操作工', '完全同名排最前（操作工）');
+ok(SR.query(C, '计算机', 5)[0].name.startsWith('计算机'), '名称前缀优先于中间包含（计算机）');
+ok(SR.query(C, '护理', 4).some(x => x.name === '养老护理员'), '护理类查询保留包含匹配');
+
+console.log('\n[14] 编码「——」不串号');
+const x95 = byName('X系列产品装调试验工');
+const x96 = byName('航天电池生产工');
+const x97 = byName('航天部组件加工检测工');
+const held95 = [{ code: '——', name: 'X系列产品装调试验工', level: 5 }];
+ok(evaluate(x96, { ...base, heldCerts: held95 }).best === 5, '持 X系列 五级不影响 航天电池生产工');
+ok(evaluate(x97, { ...base, heldCerts: held95 }).best === 5, '持 X系列 五级不影响 航天部组件加工检测工');
+ok(evaluate(x95, { ...base, heldCerts: held95 }) === null, 'X系列 自身已持五级且无更高条件 → 不再推荐');
+
+console.log('\n[15] 闵行毕业学年学生区补');
+const bx = byName('保育师');
+const stu4 = evaluate(bx, { ...base, edu: 'voc', majorGroup: '护理学类', roleId: 'student', coef: 0.8, districtId: 'minhang' });
+ok(stu4.best === 4, `保育师 中职+相关专业 → 四级（实际 ${stu4.best}）`);
+ok(stu4.district.amount === 500, `闵行学生四级区补 = ${stu4.district.amount}`);
+const emp4 = evaluate(bx, { ...base, edu: 'voc', majorGroup: '护理学类', districtId: 'minhang' });
+ok(emp4.best === 4, '在职同样可报四级');
+ok(emp4.district.amount === 0, '闵行在职四级无区补');
+const stu3 = evaluate(bx, { ...base, edu: 'bachelor', majorGroup: '护理学类', roleId: 'student', coef: 0.8, districtId: 'minhang' });
+ok(stu3.best === 3, `保育师 本科+相关专业 → 三级（实际 ${stu3.best}）`);
+ok(stu3.district.amount === 1000, `闵行学生三级区补 = ${stu3.district.amount}`);
+
+console.log('\n[16] 详情标注未开考的等级不推荐');
+const hr = byName('企业人力资源管理师');
+ok(evaluate(hr, { ...base }) === null, '企业人力资源管理师 新人不再被推荐五级');
+ok(evaluate(hr, { ...base, years: 10 }).best === 3, '企业人力资源管理师 10 年 → 三级');
+const hrHeld = evaluate(hr, { ...base, years: 5, heldCerts: [{ code: hr.code, name: hr.name, level: 3 }] });
+ok(hrHeld === null, '企业人力资源管理师 已持三级+5年，二级未开考 → 不推荐');
+const zpx = byName('职业培训师');
+ok(evaluate(zpx, { ...base }) === null, '职业培训师 新人不再被推荐五级');
+ok(evaluate(zpx, { ...base, majorGroup: '统计学类' }).best === 3, '职业培训师 相关专业本科 → 三级');
+const cp = byName('计算机程序设计员');
+ok(evaluate(cp, { ...base }).best === 5, '仅收录三级费用的证书仍按通用规则推荐五级');
 
 console.log(`\n结果：${fail === 0 ? '全部通过' : fail + ' 项失败'}`);
 process.exit(fail ? 1 : 0);
