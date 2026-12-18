@@ -120,23 +120,11 @@
   .seg button+button{border-left:1px solid var(--line)}
   .seg button.on{background:var(--accent); color:#fff}
 
-  .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:14px; padding-bottom:60px}
-  .card{
-    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
-    padding:16px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:10px;
-    transition:border-color .15s, transform .15s;
-    color:inherit; text-decoration:none;
-  }
-  .card:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
-  .card:hover{border-color:var(--ink-3); transform:translateY(-1px)}
-  .card-top{display:flex; align-items:flex-start; gap:10px}
-  .name{font-size:16px; font-weight:650; letter-spacing:-.01em; line-height:1.35; flex:1}
   .badge{
     font-size:11.5px; font-weight:700; padding:2px 7px; border-radius:6px; flex:none;
     border:1px solid currentColor; line-height:1.5;
   }
   .badge.a{color:var(--a)} .badge.b{color:var(--b)} .badge.c{color:var(--c)}
-  .code{font-size:11.5px; color:var(--ink-3); font-variant-numeric:tabular-nums; letter-spacing:.02em}
 
   .money{display:flex; align-items:baseline; gap:7px; margin-top:2px}
   .money .amt{font-size:23px; font-weight:750; letter-spacing:-.02em; font-variant-numeric:tabular-nums}
@@ -220,7 +208,6 @@
   body.is-detail .certs-card,
   body.is-detail .toolbar,
   body.is-detail .notice,
-  body.is-detail main.cards,
   body.is-detail .policy{display:none}
   .detail{padding:10px 0 40px}
   .back{display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--accent); text-decoration:none; margin:6px 0 14px}
@@ -299,7 +286,7 @@
   body.results-ready.is-detail .result-view{display:none}
   body.results-ready .filters,
   body.results-ready .certs-card{display:none}
-  .notice, main.cards{display:none}
+  .notice{display:none}
   .result-hero{
     display:flex; align-items:center; gap:14px;
     background:linear-gradient(135deg,#eaf3ff,#dbeafe);
@@ -374,9 +361,6 @@
 
   .mobile-cta{display:none}
   .major-hint{font-size:12px}
-
-  .empty{text-align:center; padding:70px 20px; color:var(--ink-3)}
-  .empty b{display:block; color:var(--ink-2); font-size:15px; margin-bottom:4px}
 
   footer{border-top:1px solid var(--line); margin-top:10px; padding:22px 0 46px; font-size:12.5px; color:var(--ink-3); line-height:1.75}
   footer a{color:var(--ink-2)}
@@ -473,9 +457,6 @@
     .notice summary{padding:10px 12px; font-size:12.5px}
     .notice ul{padding:0 12px 12px 28px; font-size:12px}
 
-    .cards{grid-template-columns:1fr; gap:10px; padding-bottom:40px}
-    .card{padding:14px; gap:8px; -webkit-tap-highlight-color:transparent; border-radius:14px}
-    .name{font-size:15px}
     .money .amt{font-size:21px}
     .breakdown{font-size:11.5px; gap:2px 12px}
     .points{font-size:11.5px}
@@ -501,7 +482,7 @@
     /* 手机端：表单页 ↔ 结果页 */
     body{padding-bottom:96px}
     body.results-ready{padding-bottom:0}
-    .toolbar,.notice,main.cards{display:none}
+    .toolbar,.notice{display:none}
     .desktop-query{display:none}
     body.results-ready .filters,
     body.results-ready .certs-card{display:none}
@@ -695,8 +676,6 @@
     </ul>
   </details>
 
-  <main class="cards" id="cards"></main>
-
   <section class="result-view" id="resultView">
     <div class="result-hero">
       <div class="check" aria-hidden="true">✓</div>
@@ -717,7 +696,7 @@
     <p class="rel-note" id="relNote" hidden></p>
 
     <div class="lookup-row">
-      <input id="lookupName" list="lookupList" placeholder="有想查的证书？输入名称，查能不能报" autocomplete="off">
+      <input id="lookupName" list="lookupList" aria-label="要查询的证书名称" placeholder="有想查的证书？输入名称，查能不能报" autocomplete="off">
       <datalist id="lookupList"></datalist>
       <button id="lookupBtn" type="button">查这个证</button>
     </div>
@@ -866,7 +845,7 @@
 
   const isMobile = () => window.matchMedia('(max-width: 600px)').matches;
   const SHOW_INITIAL = 3, LOAD_STEP = 20;
-  let state = { sort: 'smart', cat: '', q: '', heldCerts: [], listScroll: null, visibleCount: 3, lastRows: [], lastCtx: null };
+  let state = { sort: 'smart', cat: '', heldCerts: [], listScroll: null, visibleCount: 3, lastRows: [], lastCtx: null };
 
   // 区级叠加补贴。区补按等级给，专项/不分等级项目不在区补范围内。
   function calcDistrict(item, level, ctx){
@@ -990,7 +969,9 @@
     const role = currentRole();
     const edu = R.eduLabel[$('edu').value] || '';
     const years = $('years').selectedOptions[0]?.text || '';
-    const major = $('majorGroup').value || $('jobGroup').value || '不确定 / 其他';
+    const major = $('majorGroup').value ||
+      ($('jobGroup').value ? ($('jobGroup').selectedOptions[0]?.text || '') : '') ||
+      '不确定 / 其他';
     const dist = currentDistrictName();
     return ['当前条件：' + role.label, edu, years, major, dist].filter(Boolean).join(' · ');
   }
@@ -1140,25 +1121,6 @@
     return flags.length ? `<div class="flags">${flags.join('')}</div>` : '';
   }
 
-  function card(r, ctx){
-    const it = r.item;
-    const bn = r.uni ? '不分等级' : R.levelNames[r.best];
-    const bestReason = r.uni ? '' : (r.reasons.find(x => x.lv===r.best && x.ok)?.reason || '');
-    return `
-    <a class="card" href="#/cert/${encodeURIComponent(it.name)}">
-      <div class="card-top">
-        <div class="name">${escapeHtml(it.name)}</div>
-        <span class="badge ${it.cat.toLowerCase()}">${it.cat} 类</span>
-      </div>
-      <div class="code">${it.code === '——' ? '不分等级编码' : it.code} · ${escapeHtml(it.groupName || '')}</div>
-      ${moneyBlockHtml(r, ctx, false)}
-      ${pointsBlockHtml(r, ctx)}
-      <div class="lv"><span class="lvlabel">可报等级</span>${levelsHtml(r)}</div>
-      ${bestReason ? `<div class="why">凭什么报 <b>${bn}</b>：${escapeHtml(bestReason)}</div>` : ''}
-      ${flagsHtml(r, ctx)}
-    </a>`;
-  }
-
   // ---- 证书详情 ----
   function feeTotalOf(f){
     if (!f) return 0;
@@ -1166,11 +1128,38 @@
     return (f.theory || 0) + (f.practice || 0) + (f.review || 0);
   }
 
+  function feeRowCells(f){
+    const hasSplit = f.theory != null || f.practice != null;
+    const hasReview = f.review != null;
+    if (!hasSplit) return `<td class="fee-total">¥${feeTotalOf(f)}</td>`;
+    if (f.theory == null && f.practice == null){
+      return `<td>—</td><td>—</td>${hasReview ? '<td>—</td>' : ''}<td class="fee-total">¥${feeTotalOf(f)}</td>`;
+    }
+    return `<td>¥${f.theory || 0}</td><td>¥${f.practice || 0}</td>${hasReview ? `<td>${f.review ? '¥' + f.review : '—'}</td>` : ''}<td class="fee-total">¥${feeTotalOf(f)}</td>`;
+  }
+
+  // level === undefined：不按当前条件筛选，列出该证书已收录费用的所有等级
   function feeTableHtml(d, level, uni){
     if (!d || !d.levels || !d.levels.length) return '';
     const items = d.levels;
     const nameOf = lv => lv === 'none' ? '不分等级' : (R.levelNames[lv] || `等级 ${lv}`);
     const recorded = items.filter(l => l.offered !== false).map(l => nameOf(l.level)).join('、');
+
+    if (level === undefined){
+      const rows = items.filter(l => l.offered !== false && l.fee);
+      if (!rows.length){
+        return `<p class="fee-note">该证书已收录等级：${recorded || '暂无'}，考务费暂未收录，以评价机构公告为准。</p>`;
+      }
+      const anySplit = rows.some(l => l.fee.theory != null || l.fee.practice != null);
+      const anyReview = rows.some(l => l.fee.review != null);
+      const head = anySplit
+        ? `<tr><th>等级</th><th>理论</th><th>实操</th>${anyReview ? '<th>综合评审</th>' : ''}<th>合计</th></tr>`
+        : `<tr><th>等级</th><th>考务费</th></tr>`;
+      const body = rows.map(l => `<tr><td>${nameOf(l.level)}</td>${feeRowCells(l.fee)}</tr>`).join('');
+      return `<p class="fee-level">按当前填写条件暂不可报，以下为已收录的考务费（供参考）</p>` +
+        `<table class="fee-table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+    }
+
     if (!uni && level == null){
       return `<p class="fee-note">按当前填写条件暂无可匹配等级${recorded ? `；该证书已收录等级：${recorded}` : ''}，费用以评价机构公告为准。</p>`;
     }
@@ -1191,20 +1180,11 @@
     const f = row.fee;
     const hasSplit = f.theory != null || f.practice != null;
     const hasReview = f.review != null;
-    const total = feeTotalOf(f);
     const name = nameOf(row.level);
     const head = hasSplit
       ? `<tr><th>等级</th><th>理论</th><th>实操</th>${hasReview ? '<th>综合评审</th>' : ''}<th>合计</th></tr>`
       : `<tr><th>等级</th><th>考务费</th></tr>`;
-    let cells;
-    if (!hasSplit){
-      cells = `<td class="fee-total">¥${total}</td>`;
-    } else if (f.theory == null && f.practice == null){
-      cells = `<td>—</td><td>—</td>${hasReview ? '<td>—</td>' : ''}<td class="fee-total">¥${total}</td>`;
-    } else {
-      cells = `<td>¥${f.theory || 0}</td><td>¥${f.practice || 0}</td>${hasReview ? `<td>${f.review ? '¥' + f.review : '—'}</td>` : ''}<td class="fee-total">¥${total}</td>`;
-    }
-    return `<p class="fee-level">当前等级：<b>${name}</b></p><table class="fee-table"><thead>${head}</thead><tbody><tr><td>${name}</td>${cells}</tr></tbody></table>`;
+    return `<p class="fee-level">当前等级：<b>${name}</b></p><table class="fee-table"><thead>${head}</thead><tbody><tr><td>${name}</td>${feeRowCells(f)}</tr></tbody></table>`;
   }
 
   function altMoneyLine(item, ctx, r){
@@ -1224,6 +1204,20 @@
     return parts.length
       ? `<p class="small muted" style="margin:8px 0 0">其他身份参考：${parts.join('；')}（区补按对应规则，以实际身份和审核为准）</p>`
       : '';
+  }
+
+  function districtInfoHtml(ctx){
+    const d = D.find(x => x.id === ctx.districtId);
+    if (!d || d.id === 'city' || !d.conditions || !d.conditions.length) return '';
+    const notes = [];
+    if (d.studentNote) notes.push(d.studentNote);
+    if (d.uplift) notes.push(d.uplift);
+    return `<div class="dsec">
+      <h3>${escapeHtml(d.name)}区级补贴条件</h3>
+      <ul class="small">${d.conditions.map(c => `<li>${escapeHtml(c)}</li>`).join('')}</ul>
+      ${notes.map(n => `<p class="small muted">${escapeHtml(n)}</p>`).join('')}
+      ${d.source ? `<p class="small muted">依据：${escapeHtml(d.source)}</p>` : ''}
+    </div>`;
   }
 
   function uniqueProviders(list){
@@ -1295,7 +1289,7 @@
         <h3>报名与费用</h3>
         ${d && d.intro ? `<p class="small">${escapeHtml(d.intro)}</p>` : ''}
         ${trainingLine}
-        ${feeTableHtml(d, r ? r.best : null, r ? r.uni : false)}
+        ${feeTableHtml(d, r ? r.best : undefined, r ? r.uni : undefined)}
         ${d && d.feeNote ? `<p class="small muted">${escapeHtml(d.feeNote)}</p>` : ''}
         ${d && d.applyNote ? `<p class="small">${escapeHtml(d.applyNote)}</p>` : ''}
         ${d ? '' : `<p class="small muted">该证书的考务费暂未收录，以评价机构公告为准。</p>`}
@@ -1303,6 +1297,8 @@
         ${declare ? `<h3 style="margin-top:14px">通用说明</h3><ul class="small">${declare}</ul>` : ''}
         ${(!d && !provs.length) ? `<p class="small muted">该证书的报名信息暂未收录，以人社部门及评价机构公告为准。</p>` : ''}
       </div>
+
+      ${districtInfoHtml(ctx)}
 
       ${faq ? `<div class="dsec"><h3>常见问题</h3>${faq}</div>` : ''}
       <div class="dsec">

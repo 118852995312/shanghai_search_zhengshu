@@ -56,7 +56,5 @@ window.RULES = {
       return { ok: false, reason: '不满足一级条件', gap: '需：持二级后从业满4年' };
     }
     return { ok: false, reason: '未知等级' };
-  },
-
-  overrides: {}
+  }
 };
